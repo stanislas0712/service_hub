@@ -14,23 +14,31 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Charge les variables du fichier .env (non versionné, voir .env.example)
+# s'il existe ; sinon les valeurs de secours ci-dessous s'appliquent.
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-re$-7t%8$x7t9loalzk2(eoj2nt8tq59sp%wr77qb=91rimosm'
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY', 'django-insecure-re$-7t%8$x7t9loalzk2(eoj2nt8tq59sp%wr77qb=91rimosm'
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
 # En développement/test, l'app mobile doit pouvoir joindre l'API depuis un
 # émulateur ou un appareil physique quelle que soit l'IP : à restreindre
-# pour un vrai déploiement en production.
-ALLOWED_HOSTS = ['*']
+# pour un vrai déploiement en production (ALLOWED_HOSTS=exemple.com,10.0.0.5).
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
 
 
 # Application definition
@@ -93,7 +101,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': os.environ.get('DB_NAME', 'servicehub'),
         'USER': os.environ.get('DB_USER', 'admin'),
-        'PASSWORD': os.environ.get('DB_PASSWORD', 'Stanislas@07'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', 'postgres'),
         'HOST': os.environ.get('DB_HOST', 'localhost'),
         'PORT': os.environ.get('DB_PORT', '5432'),
     }
