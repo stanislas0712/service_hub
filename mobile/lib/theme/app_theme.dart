@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../models/demande.dart';
+
 /// Thème Material 3 de l'application, avec des jetons de couleur précis
 /// (extraits de la maquette de design fournie, seed "bleu") pour un rendu
 /// fidèle en mode clair et sombre.
@@ -122,4 +124,26 @@ class StatusColors {
   final Color texte;
   final Color pastille;
   const StatusColors({required this.fond, required this.texte, required this.pastille});
+
+  static StatusColors of(DemandeStatut statut, Brightness brightness) {
+    final sombre = brightness == Brightness.dark;
+    switch (statut) {
+      case DemandeStatut.nouvelle:
+        return sombre
+            ? const StatusColors(fond: Color(0xFF004884), texte: Color(0xFFD6E3FF), pastille: Color(0xFFA7C8FF))
+            : const StatusColors(fond: Color(0xFFD6E3FF), texte: Color(0xFF001B3E), pastille: Color(0xFF1E5AA8));
+      case DemandeStatut.enCours:
+        return sombre
+            ? const StatusColors(fond: Color(0xFF5E4200), texte: Color(0xFFFFDDB0), pastille: Color(0xFFFFB871))
+            : const StatusColors(fond: Color(0xFFFFDDB0), texte: Color(0xFF3B2900), pastille: Color(0xFFB26A00));
+      case DemandeStatut.terminee:
+        return sombre
+            ? const StatusColors(fond: Color(0xFF005229), texte: Color(0xFFB6F2C4), pastille: Color(0xFF7CD79A))
+            : const StatusColors(fond: Color(0xFFB6F2C4), texte: Color(0xFF00210F), pastille: Color(0xFF1E7A46));
+      case DemandeStatut.annulee:
+        return sombre
+            ? const StatusColors(fond: Color(0xFF3B4858), texte: Color(0xFFC3C6CF), pastille: Color(0xFF8D9199))
+            : const StatusColors(fond: Color(0xFFE2E2E9), texte: Color(0xFF44474C), pastille: Color(0xFF73777F));
+    }
+  }
 }

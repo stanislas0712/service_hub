@@ -18,20 +18,6 @@ extension DemandeStatutX on DemandeStatut {
     }
   }
 
-  /// Libellé affiché à l'écran.
-  String get libelle {
-    switch (this) {
-      case DemandeStatut.nouvelle:
-        return 'Nouvelle';
-      case DemandeStatut.enCours:
-        return 'En cours';
-      case DemandeStatut.terminee:
-        return 'Terminée';
-      case DemandeStatut.annulee:
-        return 'Annulée';
-    }
-  }
-
   static DemandeStatut fromApi(String? valeur) {
     switch (valeur) {
       case 'en_cours':

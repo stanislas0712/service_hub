@@ -4,8 +4,11 @@ import 'package:provider/provider.dart';
 import '../models/demande.dart';
 import '../providers/auth_provider.dart';
 import '../providers/demandes_provider.dart';
+import '../providers/locale_provider.dart';
 import '../services/api_exception.dart';
 import '../services/demandes_api.dart';
+import '../theme/format_utils.dart';
+import '../theme/service_icons.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/status_badge.dart';
@@ -52,16 +55,64 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
     }
   }
 
-  Future<bool> _demanderConfirmation(String titre, String message) async {
+  Future<bool> _demanderConfirmation({
+    required String titre,
+    required String message,
+    required bool danger,
+  }) async {
+    final scheme = Theme.of(context).colorScheme;
+    final s = context.read<LocaleProvider>().s;
     final confirme = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(titre),
-        content: Text(message),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Non')),
-          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Oui')),
-        ],
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: danger ? scheme.errorContainer : scheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  danger ? Icons.warning_amber_rounded : Icons.help_outline,
+                  color: danger ? scheme.error : scheme.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(titre, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant, height: 1.4),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: Text(s.cancel),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      style: danger ? FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError) : null,
+                      onPressed: () => Navigator.of(context).pop(true),
+                      child: Text(s.confirm),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
     return confirme == true;
@@ -72,7 +123,7 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
     required String titreConfirmation,
     required String messageConfirmation,
   }) async {
-    final confirme = await _demanderConfirmation(titreConfirmation, messageConfirmation);
+    final confirme = await _demanderConfirmation(titre: titreConfirmation, message: messageConfirmation, danger: false);
     if (!confirme || !mounted) return;
 
     setState(() => _actionEnCours = true);
@@ -88,18 +139,38 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
     }
   }
 
-  Future<void> _payer() async {
+  Future<void> _annuler() async {
+    final s = context.read<LocaleProvider>().s;
     final confirme = await _demanderConfirmation(
-      'Paiement (simulation)',
-      'Confirmer le paiement simulé de cette demande ?',
+      titre: s.cancelRequestDialogTitle,
+      message: s.cancelRequestDialogBody,
+      danger: true,
     );
+    if (!confirme || !mounted) return;
+
+    setState(() => _actionEnCours = true);
+    try {
+      final demandeMaj = await context.read<DemandesApi>().changerStatut(widget.demandeId, DemandeStatut.annulee);
+      if (!mounted) return;
+      setState(() => _demande = demandeMaj);
+      context.read<DemandesProvider>().remplacer(demandeMaj);
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _actionEnCours = false);
+    }
+  }
+
+  Future<void> _payer() async {
+    final s = context.read<LocaleProvider>().s;
+    final confirme = await _demanderConfirmation(titre: s.payDialogTitle, message: s.payDialogBody, danger: false);
     if (!confirme || !mounted) return;
 
     setState(() => _actionEnCours = true);
     try {
       await context.read<DemandesApi>().payer(widget.demandeId);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Paiement simulé effectué.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.paySuccess)));
       }
       await _charger();
     } on ApiException catch (e) {
@@ -111,8 +182,11 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.watch<LocaleProvider>().s;
     return Scaffold(
-      appBar: AppBar(title: const Text('Détail de la demande')),
+      appBar: AppBar(
+        title: Text(_demande == null ? s.requestDetailTitle : '${s.requestDetailTitle} #${_demande!.id}'),
+      ),
       body: _chargement
           ? const LoadingView()
           : _erreur != null
@@ -123,107 +197,233 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
 
   Widget _contenu(BuildContext context, Demande demande) {
     final utilisateur = context.watch<AuthProvider>().utilisateur;
+    final s = context.watch<LocaleProvider>().s;
+    final fr = context.watch<LocaleProvider>().locale.name == 'fr';
+    final scheme = Theme.of(context).colorScheme;
     final estClient = utilisateur?.estClient ?? false;
     final estPrestataire = utilisateur?.estPrestataire ?? false;
+    final nom = demande.serviceNom ?? 'Service #${demande.serviceId}';
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                demande.serviceNom ?? 'Service #${demande.serviceId}',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            StatusBadge(statut: demande.statut),
-          ],
-        ),
-        const SizedBox(height: 16),
-        _ligneInfo(context, Icons.description_outlined, 'Description', demande.description),
-        const SizedBox(height: 12),
-        _ligneInfo(context, Icons.location_on_outlined, 'Adresse', demande.adresse),
-        if (demande.clientUsername != null) ...[
-          const SizedBox(height: 12),
-          _ligneInfo(context, Icons.person_outline, 'Client', demande.clientUsername!),
-        ],
-        if (demande.prestataireUsername != null) ...[
-          const SizedBox(height: 12),
-          _ligneInfo(context, Icons.engineering_outlined, 'Prestataire', demande.prestataireUsername!),
-        ],
-        const SizedBox(height: 32),
-        if (estClient) ..._actionsClient(demande),
-        if (estPrestataire) ..._actionsPrestataire(demande),
-      ],
-    );
-  }
-
-  Widget _ligneInfo(BuildContext context, IconData icone, String label, String valeur) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icone, size: 20, color: Theme.of(context).colorScheme.outline),
-        const SizedBox(width: 12),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: ListView(
+            padding: const EdgeInsets.all(20),
             children: [
-              Text(label, style: Theme.of(context).textTheme.labelMedium),
-              Text(valeur),
+              Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
+                    child: Icon(iconForServiceName(nom), color: scheme.onPrimaryContainer, size: 30),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(nom, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 5),
+                        StatusBadge(statut: demande.statut),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Container(
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerLowest,
+                  border: Border.all(color: scheme.outlineVariant),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    _ligneInfo(scheme, Icons.description_outlined, s.detailDescription, demande.description, avecBordure: true),
+                    _ligneInfo(scheme, Icons.place_outlined, s.detailAddress, demande.adresse, avecBordure: true),
+                    if (demande.dateCreation != null)
+                      _ligneInfo(
+                        scheme,
+                        Icons.event_outlined,
+                        s.history,
+                        formatDate(demande.dateCreation!, fr: fr),
+                        avecBordure: demande.clientUsername != null || demande.prestataireUsername != null,
+                      ),
+                    if (estPrestataire && demande.clientUsername != null)
+                      _ligneInfo(scheme, Icons.account_circle_outlined, s.detailClient, demande.clientUsername!, avecBordure: false),
+                    if (estClient && demande.prestataireUsername != null)
+                      _ligneInfo(scheme, Icons.engineering_outlined, s.detailProvider, demande.prestataireUsername!, avecBordure: false),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  s.history.toUpperCase(),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.6, color: scheme.onSurfaceVariant),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ..._construireHistorique(context, demande),
             ],
           ),
         ),
+        if (estClient) ..._actionsClient(context, demande),
+        if (estPrestataire) ..._actionsPrestataire(context, demande),
       ],
     );
   }
 
-  List<Widget> _actionsClient(Demande demande) {
-    final boutons = <Widget>[];
-
-    if (demande.statut == DemandeStatut.nouvelle) {
-      boutons.add(OutlinedButton.icon(
-        onPressed: _actionEnCours
-            ? null
-            : () => _changerStatut(
-                  DemandeStatut.annulee,
-                  titreConfirmation: 'Annuler la demande',
-                  messageConfirmation: 'Voulez-vous vraiment annuler cette demande ?',
+  Widget _ligneInfo(ColorScheme scheme, IconData icone, String label, String valeur, {required bool avecBordure}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        border: avecBordure ? Border(bottom: BorderSide(color: scheme.outlineVariant)) : null,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icone, size: 20, color: scheme.onSurfaceVariant),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label.toUpperCase(),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.5, color: scheme.onSurfaceVariant),
                 ),
-        icon: const Icon(Icons.cancel_outlined),
-        label: const Text('Annuler la demande'),
-      ));
-    }
-
-    if (demande.statut == DemandeStatut.terminee) {
-      if (boutons.isNotEmpty) boutons.add(const SizedBox(height: 12));
-      boutons.add(FilledButton.icon(
-        onPressed: _actionEnCours ? null : _payer,
-        icon: const Icon(Icons.payment_outlined),
-        label: const Text('Payer (simulation)'),
-      ));
-    }
-
-    return boutons;
+                const SizedBox(height: 2),
+                Text(valeur, style: const TextStyle(fontSize: 14)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
-  List<Widget> _actionsPrestataire(Demande demande) {
+  List<Widget> _construireHistorique(BuildContext context, Demande demande) {
+    final s = context.read<LocaleProvider>().s;
+    final fr = context.read<LocaleProvider>().locale.name == 'fr';
+    final scheme = Theme.of(context).colorScheme;
+    final dateCreation = demande.dateCreation != null ? formatDate(demande.dateCreation!, fr: fr) : '';
+
+    final fait = (fond: scheme.primary, icone: Icons.check, texte: scheme.onSurface);
+    final enCours = (fond: scheme.primary, icone: Icons.sync, texte: scheme.onSurface);
+    final annule = (fond: scheme.error, icone: Icons.close, texte: scheme.error);
+
+    final etapes = <({String label, String date, Color fond, IconData icone, Color texte})>[];
+    switch (demande.statut) {
+      case DemandeStatut.nouvelle:
+        etapes.add((label: s.historyCreated, date: dateCreation, fond: enCours.fond, icone: enCours.icone, texte: enCours.texte));
+      case DemandeStatut.enCours:
+        etapes.add((label: s.historyCreated, date: dateCreation, fond: fait.fond, icone: fait.icone, texte: fait.texte));
+        etapes.add((label: s.historyInProgress, date: '', fond: enCours.fond, icone: enCours.icone, texte: enCours.texte));
+      case DemandeStatut.terminee:
+        etapes.add((label: s.historyCreated, date: dateCreation, fond: fait.fond, icone: fait.icone, texte: fait.texte));
+        etapes.add((label: s.historyInProgress, date: '', fond: fait.fond, icone: fait.icone, texte: fait.texte));
+        etapes.add((label: s.historyDone, date: '', fond: fait.fond, icone: fait.icone, texte: fait.texte));
+      case DemandeStatut.annulee:
+        etapes.add((label: s.historyCreated, date: dateCreation, fond: fait.fond, icone: fait.icone, texte: fait.texte));
+        etapes.add((label: s.historyCancelled, date: '', fond: annule.fond, icone: annule.icone, texte: annule.texte));
+    }
+
+    return List.generate(etapes.length, (i) {
+      final etape = etapes[i];
+      final dernier = i == etapes.length - 1;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Column(
+                children: [
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(color: etape.fond, shape: BoxShape.circle),
+                    child: Icon(etape.icone, size: 16, color: Colors.white),
+                  ),
+                  if (!dernier) Expanded(child: Container(width: 2, color: scheme.outlineVariant)),
+                ],
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(etape.label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: etape.texte)),
+                      if (etape.date.isNotEmpty) ...[
+                        const SizedBox(height: 1),
+                        Text(etape.date, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  List<Widget> _actionsClient(BuildContext context, Demande demande) {
+    final s = context.watch<LocaleProvider>().s;
+    final scheme = Theme.of(context).colorScheme;
+
+    if (demande.statut == DemandeStatut.nouvelle) {
+      return [_barreAction(OutlinedButton.icon(
+        onPressed: _actionEnCours ? null : _annuler,
+        style: OutlinedButton.styleFrom(foregroundColor: scheme.error, side: BorderSide(color: scheme.error)),
+        icon: const Icon(Icons.cancel_outlined),
+        label: Text(s.cancelRequest),
+      ))];
+    }
+    if (demande.statut == DemandeStatut.terminee) {
+      return [_barreAction(FilledButton.icon(
+        onPressed: _actionEnCours ? null : _payer,
+        icon: const Icon(Icons.payment_outlined),
+        label: Text(s.payNow),
+      ))];
+    }
+    return [];
+  }
+
+  List<Widget> _actionsPrestataire(BuildContext context, Demande demande) {
+    final s = context.watch<LocaleProvider>().s;
     final suivant = demande.statut.suivant;
     if (suivant == null) return [];
 
-    return [
-      FilledButton.icon(
-        onPressed: _actionEnCours
-            ? null
-            : () => _changerStatut(
-                  suivant,
-                  titreConfirmation: 'Faire progresser la demande',
-                  messageConfirmation: 'Passer le statut de "${demande.statut.libelle}" à "${suivant.libelle}" ?',
-                ),
-        icon: const Icon(Icons.arrow_forward),
-        label: Text('Passer à : ${suivant.libelle}'),
+    return [_barreAction(FilledButton.icon(
+      onPressed: _actionEnCours
+          ? null
+          : () => _changerStatut(
+                suivant,
+                titreConfirmation: s.progressDialogTitle,
+                messageConfirmation: s.progressDialogBody(s.statusLabel(demande.statut), s.statusLabel(suivant)),
+              ),
+      icon: const Icon(Icons.arrow_forward),
+      label: Text(s.progressTo(s.statusLabel(suivant))),
+    ))];
+  }
+
+  Widget _barreAction(Widget bouton) {
+    return Builder(
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+        ),
+        child: bouton,
       ),
-    ];
+    );
   }
 }

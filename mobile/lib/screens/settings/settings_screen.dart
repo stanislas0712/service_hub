@@ -1,26 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_strings.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/locale_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../routes.dart';
+import '../../widgets/segmented_selector.dart';
 import 'change_password_screen.dart';
 import 'edit_profile_screen.dart';
 
 /// Écran Paramètres : profil (modifier/supprimer), sécurité (mot de
-/// passe), apparence (thème) et déconnexion.
+/// passe), apparence (thème, langue) et déconnexion.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   Future<void> _seDeconnecter(BuildContext context) async {
+    final s = context.read<LocaleProvider>().s;
     final confirme = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Déconnexion'),
-        content: const Text('Voulez-vous vraiment vous déconnecter ?'),
+        title: Text(s.logoutDialogTitle),
+        content: Text(s.logoutDialogBody),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Déconnexion')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(s.cancel)),
+          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(s.logout)),
         ],
       ),
     );
@@ -32,19 +36,18 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Future<void> _supprimerCompte(BuildContext context) async {
+    final s = context.read<LocaleProvider>().s;
     final confirme = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Supprimer mon compte'),
-        content: const Text(
-          'Cette action est irréversible : toutes vos données seront supprimées. Continuer ?',
-        ),
+        title: Text(s.deleteAccountDialogTitle),
+        content: Text(s.deleteAccountDialogBody),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(s.cancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Supprimer'),
+            child: Text(s.delete),
           ),
         ],
       ),
@@ -66,82 +69,109 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final utilisateur = context.watch<AuthProvider>().utilisateur;
     final themeProvider = context.watch<ThemeProvider>();
+    final localeProvider = context.watch<LocaleProvider>();
+    final s = localeProvider.s;
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Paramètres')),
+      appBar: AppBar(title: Text(s.settingsTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Profil', style: Theme.of(context).textTheme.labelLarge),
+          if (utilisateur != null)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLowest,
+                border: Border.all(color: scheme.outlineVariant),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 26,
+                    backgroundColor: scheme.primary,
+                    child: Text(
+                      utilisateur.username.isNotEmpty ? utilisateur.username[0].toUpperCase() : '?',
+                      style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.bold, fontSize: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(utilisateur.username, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      Text(
+                        utilisateur.estClient ? s.roleClient : s.rolePrestataire,
+                        style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 22),
+          Text(s.profile, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           Card(
-            child: Column(
-              children: [
-                if (utilisateur != null)
-                  ListTile(
-                    leading: const Icon(Icons.account_circle_outlined),
-                    title: Text(utilisateur.username),
-                    subtitle: Text('${utilisateur.telephone} · ${utilisateur.role}'),
-                  ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.edit_outlined),
-                  title: const Text('Modifier le profil'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const EditProfileScreen()),
-                  ),
-                ),
-              ],
+            child: ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(s.editProfile),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EditProfileScreen())),
             ),
           ),
-          const SizedBox(height: 24),
-          Text('Sécurité', style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 22),
+          Text(s.security, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           Card(
             child: ListTile(
               leading: const Icon(Icons.lock_outline),
-              title: const Text('Changer le mot de passe'),
+              title: Text(s.changePassword),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
-              ),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChangePasswordScreen())),
             ),
           ),
-          const SizedBox(height: 24),
-          Text('Apparence', style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 22),
+          Text(s.appearance, style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 10),
+          Text(s.theme, style: const TextStyle(fontSize: 14)),
           const SizedBox(height: 8),
-          Card(
-            child: RadioGroup<ThemeMode>(
-              groupValue: themeProvider.mode,
-              onChanged: (mode) => themeProvider.changer(mode!),
-              child: const Column(
-                children: [
-                  RadioListTile<ThemeMode>(title: Text('Clair'), value: ThemeMode.light),
-                  RadioListTile<ThemeMode>(title: Text('Sombre'), value: ThemeMode.dark),
-                  RadioListTile<ThemeMode>(title: Text('Système'), value: ThemeMode.system),
-                ],
-              ),
-            ),
+          SegmentedSelector<ThemeMode>(
+            valeur: themeProvider.mode,
+            onChanged: themeProvider.changer,
+            options: [
+              SegmentedOption(value: ThemeMode.light, label: s.themeLight, icon: Icons.light_mode_outlined),
+              SegmentedOption(value: ThemeMode.dark, label: s.themeDark, icon: Icons.dark_mode_outlined),
+              SegmentedOption(value: ThemeMode.system, label: s.themeSystem, icon: Icons.brightness_auto_outlined),
+            ],
           ),
-          const SizedBox(height: 24),
-          Text('Compte', style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 18),
+          Text(s.language, style: const TextStyle(fontSize: 14)),
+          const SizedBox(height: 8),
+          SegmentedSelector<AppLocale>(
+            valeur: localeProvider.locale,
+            onChanged: localeProvider.changer,
+            options: const [
+              SegmentedOption(value: AppLocale.fr, label: 'Français'),
+              SegmentedOption(value: AppLocale.en, label: 'English'),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Text(s.account, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           Card(
             child: Column(
               children: [
                 ListTile(
                   leading: const Icon(Icons.logout),
-                  title: const Text('Se déconnecter'),
+                  title: Text(s.logout),
                   onTap: () => _seDeconnecter(context),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-                  title: Text(
-                    'Supprimer mon compte',
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
+                  leading: Icon(Icons.delete_outline, color: scheme.error),
+                  title: Text(s.deleteAccount, style: TextStyle(color: scheme.error)),
                   onTap: () => _supprimerCompte(context),
                 ),
               ],

@@ -5,6 +5,7 @@ import 'config/app_config.dart';
 import 'models/service_model.dart';
 import 'providers/auth_provider.dart';
 import 'providers/demandes_provider.dart';
+import 'providers/locale_provider.dart';
 import 'providers/services_provider.dart';
 import 'providers/theme_provider.dart';
 import 'routes.dart';
@@ -20,6 +21,7 @@ import 'services/auth_service.dart';
 import 'services/demandes_api.dart';
 import 'services/services_api.dart';
 import 'services/storage_service.dart';
+import 'theme/app_theme.dart';
 
 /// Widget racine de l'application.
 ///
@@ -43,6 +45,7 @@ class _ServiceHubAppState extends State<ServiceHubApp> {
   late final DemandesApi _demandesApi;
   late final AuthProvider _authProvider;
   late final ThemeProvider _themeProvider;
+  late final LocaleProvider _localeProvider;
 
   @override
   void initState() {
@@ -56,6 +59,8 @@ class _ServiceHubAppState extends State<ServiceHubApp> {
     _authProvider = AuthProvider(authService: _authService, storage: _storageService);
     _themeProvider = ThemeProvider();
     _themeProvider.charger();
+    _localeProvider = LocaleProvider();
+    _localeProvider.charger();
 
     // Si le refresh token échoue au milieu d'une requête, l'ApiClient
     // prévient l'AuthProvider pour fermer la session côté UI.
@@ -69,6 +74,7 @@ class _ServiceHubAppState extends State<ServiceHubApp> {
         ChangeNotifierProvider.value(value: _appConfig),
         ChangeNotifierProvider.value(value: _authProvider),
         ChangeNotifierProvider.value(value: _themeProvider),
+        ChangeNotifierProvider.value(value: _localeProvider),
         ChangeNotifierProvider(create: (_) => ServicesProvider(_servicesApi)),
         ChangeNotifierProvider(create: (_) => DemandesProvider(_demandesApi)),
         Provider.value(value: _demandesApi),
@@ -77,45 +83,12 @@ class _ServiceHubAppState extends State<ServiceHubApp> {
         builder: (context, themeProvider, _) => MaterialApp(
           title: 'ServiceHub Mobile',
           debugShowCheckedModeBanner: false,
-          theme: _construireTheme(),
-          darkTheme: _construireThemeSombre(),
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
           themeMode: themeProvider.mode,
           initialRoute: AppRoutes.splash,
           onGenerateRoute: _genererRoute,
         ),
-      ),
-    );
-  }
-
-  static const _couleurPrimaire = Color(0xFF2E6F6E);
-
-  /// Thème Material 3 sobre : une seule couleur primaire (teal), cartes
-  /// propres avec coins arrondis, champs de formulaire à bordure visible.
-  ThemeData _construireTheme() {
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: _couleurPrimaire),
-      inputDecorationTheme: const InputDecorationTheme(
-        border: OutlineInputBorder(),
-      ),
-      cardTheme: const CardThemeData(
-        elevation: 1,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
-      ),
-    );
-  }
-
-  ThemeData _construireThemeSombre() {
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      colorScheme: ColorScheme.fromSeed(seedColor: _couleurPrimaire, brightness: Brightness.dark),
-      inputDecorationTheme: const InputDecorationTheme(
-        border: OutlineInputBorder(),
-      ),
-      cardTheme: const CardThemeData(
-        elevation: 1,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
       ),
     );
   }

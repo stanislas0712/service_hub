@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/locale_provider.dart';
 import '../../providers/services_provider.dart';
+import '../../theme/service_icons.dart';
 import '../../widgets/refreshable_state.dart';
 import 'create_service_screen.dart';
 
@@ -25,40 +27,69 @@ class _PrestataireServicesTabState extends State<PrestataireServicesTab> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ServicesProvider>();
+    final s = context.watch<LocaleProvider>().s;
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Services')),
+      appBar: AppBar(
+        title: Text(s.services),
+        actions: [IconButton(onPressed: provider.rafraichir, icon: const Icon(Icons.refresh))],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const CreateServiceScreen()),
         ),
         icon: const Icon(Icons.add),
-        label: const Text('Ajouter'),
+        label: Text(s.addService),
       ),
       body: RefreshableState(
         enChargement: provider.etat == ChargementEtat.initial || provider.etat == ChargementEtat.chargement,
         erreur: provider.etat == ChargementEtat.erreur ? provider.messageErreur : null,
         estVide: provider.etat == ChargementEtat.succes && provider.services.isEmpty,
-        messageVide: "Aucun service pour le moment.\nAjoutez-en un avec le bouton ci-dessous.",
+        messageVide: s.noServiceYetProvider,
         iconeVide: Icons.design_services_outlined,
         onRefresh: provider.rafraichir,
         onRetry: provider.charger,
-        constructeurListe: () => ListView.separated(
+        constructeurListe: () => GridView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.05,
+          ),
           itemCount: provider.services.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, i) {
             final service = provider.services[i];
-            return Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(16),
-                title: Text(service.nom, style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(service.description),
-                ),
-                trailing: Text('${service.prixIndicatif} €', style: const TextStyle(fontWeight: FontWeight.w600)),
+            return Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                border: Border.all(color: scheme.outlineVariant),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
+                    child: Icon(iconForServiceName(service.nom), color: scheme.onPrimaryContainer, size: 24),
+                  ),
+                  const Spacer(),
+                  Text(
+                    service.nom,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${service.prixIndicatif} €',
+                    style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                  ),
+                ],
               ),
             );
           },

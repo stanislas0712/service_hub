@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../providers/locale_provider.dart';
 import '../../routes.dart';
 
 /// Écran de connexion : formulaire nom d'utilisateur / mot de passe avec
@@ -45,72 +46,95 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    final s = context.watch<LocaleProvider>().s;
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(28),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.handyman_outlined, size: 64, color: Theme.of(context).colorScheme.primary),
-                  const SizedBox(height: 8),
-                  Text(
-                    'ServiceHub',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium,
+                  Column(
+                    children: [
+                      Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(color: scheme.primary.withValues(alpha: 0.28), blurRadius: 18, offset: const Offset(0, 6)),
+                          ],
+                        ),
+                        child: Icon(Icons.handyman, color: scheme.onPrimary, size: 40),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        s.appName,
+                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold, letterSpacing: -0.5),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        s.loginSubtitle,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 36),
                   TextFormField(
                     key: const Key('champ_username'),
                     controller: _usernameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: "Nom d'utilisateur",
-                      prefixIcon: Icon(Icons.person_outline),
-                    ),
+                    decoration: InputDecoration(labelText: s.username, prefixIcon: const Icon(Icons.person_outline)),
                     textInputAction: TextInputAction.next,
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 18),
                   TextFormField(
                     key: const Key('champ_password'),
                     controller: _passwordCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Mot de passe',
-                      prefixIcon: Icon(Icons.lock_outline),
-                    ),
+                    decoration: InputDecoration(labelText: s.password, prefixIcon: const Icon(Icons.lock_outline)),
                     obscureText: true,
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _seConnecter(),
-                    validator: (v) => (v == null || v.isEmpty) ? 'Ce champ est requis' : null,
+                    validator: (v) => (v == null || v.isEmpty) ? s.requiredField : null,
                   ),
                   if (authProvider.erreur != null) ...[
                     const SizedBox(height: 16),
-                    Text(
-                      authProvider.erreur!,
-                      style: TextStyle(color: Theme.of(context).colorScheme.error),
-                      textAlign: TextAlign.center,
-                    ),
+                    Text(authProvider.erreur!, style: TextStyle(color: scheme.error), textAlign: TextAlign.center),
                   ],
                   const SizedBox(height: 24),
                   FilledButton(
                     onPressed: authProvider.chargement ? null : _seConnecter,
                     child: authProvider.chargement
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: scheme.onPrimary),
                           )
-                        : const Text('Se connecter'),
+                        : Text(s.signIn),
                   ),
-                  const SizedBox(height: 12),
-                  TextButton(
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(child: Divider(color: scheme.outlineVariant)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(s.or, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                      ),
+                      Expanded(child: Divider(color: scheme.outlineVariant)),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  OutlinedButton(
                     onPressed: () => Navigator.of(context).pushNamed(AppRoutes.register),
-                    child: const Text("Pas encore de compte ? S'inscrire"),
+                    child: Text(s.noAccountYet),
                   ),
                 ],
               ),

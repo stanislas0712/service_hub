@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../providers/locale_provider.dart';
 
 /// Modification du profil (username, téléphone) — partie "Update" du CRUD
 /// de profil demandé.
@@ -34,6 +35,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _enregistrer() async {
     if (!_formKey.currentState!.validate()) return;
+    final s = context.read<LocaleProvider>().s;
 
     final authProvider = context.read<AuthProvider>();
     final ok = await authProvider.modifierProfil(
@@ -43,9 +45,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (!mounted) return;
 
     if (ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profil mis à jour.')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.profileUpdated)));
       Navigator.of(context).pop();
     }
   }
@@ -53,9 +53,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    final s = context.watch<LocaleProvider>().s;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Modifier le profil')),
+      appBar: AppBar(title: Text(s.editProfile)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -66,21 +67,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               children: [
                 TextFormField(
                   controller: _usernameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: "Nom d'utilisateur",
-                    prefixIcon: Icon(Icons.person_outline),
-                  ),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null,
+                  decoration: InputDecoration(labelText: s.username, prefixIcon: const Icon(Icons.person_outline)),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _telephoneCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Téléphone',
-                    prefixIcon: Icon(Icons.phone_outlined),
-                  ),
+                  decoration: InputDecoration(labelText: s.telephone, prefixIcon: const Icon(Icons.phone_outlined)),
                   keyboardType: TextInputType.phone,
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 if (authProvider.erreur != null) ...[
                   const SizedBox(height: 16),
@@ -99,7 +94,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text('Enregistrer'),
+                      : Text(s.save),
                 ),
               ],
             ),

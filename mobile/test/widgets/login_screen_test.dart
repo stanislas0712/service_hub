@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:servicehub_mobile/config/app_config.dart';
 import 'package:servicehub_mobile/providers/auth_provider.dart';
+import 'package:servicehub_mobile/providers/locale_provider.dart';
 import 'package:servicehub_mobile/screens/auth/login_screen.dart';
 import 'package:servicehub_mobile/services/api_client.dart';
 import 'package:servicehub_mobile/services/auth_service.dart';
@@ -20,8 +21,11 @@ void main() {
     );
 
     await tester.pumpWidget(
-      ChangeNotifierProvider<AuthProvider>.value(
-        value: authProvider,
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
+          ChangeNotifierProvider<LocaleProvider>.value(value: LocaleProvider()),
+        ],
         child: const MaterialApp(home: LoginScreen()),
       ),
     );

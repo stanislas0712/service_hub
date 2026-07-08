@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../providers/locale_provider.dart';
 
 /// Changement de mot de passe.
 class ChangePasswordScreen extends StatefulWidget {
@@ -27,6 +28,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   Future<void> _enregistrer() async {
     if (!_formKey.currentState!.validate()) return;
+    final s = context.read<LocaleProvider>().s;
 
     final authProvider = context.read<AuthProvider>();
     final ok = await authProvider.changerMotDePasse(
@@ -36,9 +38,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     if (!mounted) return;
 
     if (ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Mot de passe mis à jour.')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.passwordUpdated)));
       Navigator.of(context).pop();
     }
   }
@@ -46,9 +46,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    final s = context.watch<LocaleProvider>().s;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Changer le mot de passe')),
+      appBar: AppBar(title: Text(s.changePassword)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -60,23 +61,17 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 TextFormField(
                   controller: _ancienCtrl,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Mot de passe actuel',
-                    prefixIcon: Icon(Icons.lock_outline),
-                  ),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Ce champ est requis' : null,
+                  decoration: InputDecoration(labelText: s.currentPassword, prefixIcon: const Icon(Icons.lock_outline)),
+                  validator: (v) => (v == null || v.isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _nouveauCtrl,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Nouveau mot de passe',
-                    prefixIcon: Icon(Icons.lock_reset_outlined),
-                  ),
+                  decoration: InputDecoration(labelText: s.newPassword, prefixIcon: const Icon(Icons.lock_reset_outlined)),
                   validator: (v) {
-                    if (v == null || v.isEmpty) return 'Ce champ est requis';
-                    if (v.length < 8) return 'Minimum 8 caractères';
+                    if (v == null || v.isEmpty) return s.requiredField;
+                    if (v.length < 8) return s.passwordMinLength;
                     return null;
                   },
                 ),
@@ -84,13 +79,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 TextFormField(
                   controller: _confirmationCtrl,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Confirmer le nouveau mot de passe',
-                    prefixIcon: Icon(Icons.lock_reset_outlined),
-                  ),
+                  decoration: InputDecoration(labelText: s.confirmNewPassword, prefixIcon: const Icon(Icons.lock_reset_outlined)),
                   validator: (v) {
-                    if (v == null || v.isEmpty) return 'Ce champ est requis';
-                    if (v != _nouveauCtrl.text) return 'Les mots de passe ne correspondent pas';
+                    if (v == null || v.isEmpty) return s.requiredField;
+                    if (v != _nouveauCtrl.text) return s.passwordsDontMatch;
                     return null;
                   },
                 ),
@@ -111,7 +103,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text('Enregistrer'),
+                      : Text(s.save),
                 ),
               ],
             ),

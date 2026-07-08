@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/auth_provider.dart';
+import '../../providers/locale_provider.dart';
 import '../../providers/services_provider.dart';
 import '../../routes.dart';
+import '../../theme/service_icons.dart';
 import '../../widgets/refreshable_state.dart';
 
 /// Onglet client "Accueil" : catalogue des services disponibles, avec
@@ -27,45 +30,100 @@ class _ServicesTabState extends State<ServicesTab> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ServicesProvider>();
+    final s = context.watch<LocaleProvider>().s;
+    final scheme = Theme.of(context).colorScheme;
+    final utilisateur = context.watch<AuthProvider>().utilisateur;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Services disponibles')),
-      body: RefreshableState(
-        enChargement: provider.etat == ChargementEtat.initial || provider.etat == ChargementEtat.chargement,
-        erreur: provider.etat == ChargementEtat.erreur ? provider.messageErreur : null,
-        estVide: provider.etat == ChargementEtat.succes && provider.services.isEmpty,
-        messageVide: 'Aucun service disponible pour le moment.',
-        iconeVide: Icons.design_services_outlined,
-        onRefresh: provider.rafraichir,
-        onRetry: provider.charger,
-        constructeurListe: () => ListView.separated(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          itemCount: provider.services.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
-          itemBuilder: (context, i) {
-            final service = provider.services[i];
-            return Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(16),
-                title: Text(service.nom, style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(service.description),
-                ),
-                trailing: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('${service.prixIndicatif} €', style: const TextStyle(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 4),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-                onTap: () => Navigator.of(context).pushNamed(AppRoutes.createDemande, arguments: service),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 12, 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${s.hello},', style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+                      Text(
+                        utilisateur?.username ?? '',
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: -0.3),
+                      ),
+                    ],
+                  ),
+                  IconButton(
+                    onPressed: provider.rafraichir,
+                    icon: const Icon(Icons.refresh),
+                  ),
+                ],
               ),
-            );
-          },
+            ),
+            Expanded(
+              child: RefreshableState(
+                enChargement: provider.etat == ChargementEtat.initial || provider.etat == ChargementEtat.chargement,
+                erreur: provider.etat == ChargementEtat.erreur ? provider.messageErreur : null,
+                estVide: provider.etat == ChargementEtat.succes && provider.services.isEmpty,
+                messageVide: s.noServiceYet,
+                iconeVide: Icons.design_services_outlined,
+                onRefresh: provider.rafraichir,
+                onRetry: provider.charger,
+                constructeurListe: () => GridView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 1.05,
+                  ),
+                  itemCount: provider.services.length,
+                  itemBuilder: (context, i) {
+                    final service = provider.services[i];
+                    return Material(
+                      color: scheme.surfaceContainerLowest,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.createDemande, arguments: service),
+                        child: Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: scheme.outlineVariant),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
+                                child: Icon(iconForServiceName(service.nom), color: scheme.onPrimaryContainer, size: 24),
+                              ),
+                              const Spacer(),
+                              Text(
+                                service.nom,
+                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${s.from} ${service.prixIndicatif} €',
+                                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

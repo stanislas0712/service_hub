@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../providers/locale_provider.dart';
 import '../settings/settings_screen.dart';
 import 'prestataire_demandes_tab.dart';
 import 'prestataire_services_tab.dart';
@@ -24,26 +26,27 @@ class _PrestataireHomeScreenState extends State<PrestataireHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.watch<LocaleProvider>().s;
     return Scaffold(
       body: IndexedStack(index: _index, children: _onglets),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.design_services_outlined),
-            selectedIcon: Icon(Icons.design_services),
-            label: 'Services',
+            icon: const Icon(Icons.design_services_outlined),
+            selectedIcon: const Icon(Icons.design_services),
+            label: s.navServices,
           ),
           NavigationDestination(
-            icon: Icon(Icons.assignment_outlined),
-            selectedIcon: Icon(Icons.assignment),
-            label: 'Demandes',
+            icon: const Icon(Icons.assignment_outlined),
+            selectedIcon: const Icon(Icons.assignment),
+            label: s.navMissions,
           ),
           NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Paramètres',
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings),
+            label: s.navSettings,
           ),
         ],
       ),

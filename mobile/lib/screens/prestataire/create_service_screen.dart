@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/locale_provider.dart';
 import '../../providers/services_provider.dart';
 import '../../services/api_exception.dart';
 
@@ -30,6 +31,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
 
   Future<void> _envoyer() async {
     if (!_formKey.currentState!.validate()) return;
+    final s = context.read<LocaleProvider>().s;
     setState(() {
       _envoiEnCours = true;
       _erreur = null;
@@ -41,9 +43,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
             prixIndicatif: _prixCtrl.text.trim(),
           );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Service ajouté avec succès.')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.serviceAdded)));
       Navigator.of(context).pop();
     } on ApiException catch (e) {
       setState(() => _erreur = e.message);
@@ -54,8 +54,10 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.watch<LocaleProvider>().s;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouveau service')),
+      appBar: AppBar(title: Text(s.newServiceTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -66,33 +68,24 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
               children: [
                 TextFormField(
                   controller: _nomCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Nom du service',
-                    prefixIcon: Icon(Icons.design_services_outlined),
-                  ),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null,
+                  decoration: InputDecoration(labelText: s.serviceName, prefixIcon: const Icon(Icons.design_services_outlined)),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _descriptionCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Description',
-                    prefixIcon: Icon(Icons.description_outlined),
-                  ),
+                  decoration: InputDecoration(labelText: s.description, prefixIcon: const Icon(Icons.description_outlined)),
                   maxLines: 3,
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _prixCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Prix indicatif (€)',
-                    prefixIcon: Icon(Icons.euro_outlined),
-                  ),
+                  decoration: InputDecoration(labelText: s.servicePrice, prefixIcon: const Icon(Icons.euro_outlined)),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Ce champ est requis';
-                    if (double.tryParse(v.replaceAll(',', '.')) == null) return 'Montant invalide';
+                    if (v == null || v.trim().isEmpty) return s.requiredField;
+                    if (double.tryParse(v.replaceAll(',', '.')) == null) return s.invalidAmount;
                     return null;
                   },
                 ),
@@ -109,7 +102,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text('Ajouter le service'),
+                      : Text(s.addServiceSubmit),
                 ),
               ],
             ),

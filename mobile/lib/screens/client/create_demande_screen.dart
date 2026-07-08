@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 
 import '../../models/service_model.dart';
 import '../../providers/demandes_provider.dart';
+import '../../providers/locale_provider.dart';
 import '../../services/api_exception.dart';
 import '../../services/demandes_api.dart';
+import '../../theme/service_icons.dart';
 
 /// Écran de création d'une demande. Le service est déjà pré-sélectionné
 /// (l'utilisateur arrive ici depuis une carte du catalogue) ; seuls la
@@ -35,6 +37,7 @@ class _CreateDemandeScreenState extends State<CreateDemandeScreen> {
 
   Future<void> _envoyer() async {
     if (!_formKey.currentState!.validate()) return;
+    final s = context.read<LocaleProvider>().s;
     setState(() {
       _envoiEnCours = true;
       _erreur = null;
@@ -48,9 +51,7 @@ class _CreateDemandeScreenState extends State<CreateDemandeScreen> {
       if (!mounted) return;
       // La liste "Mes demandes" doit refléter la nouvelle demande au retour.
       unawaited(context.read<DemandesProvider>().rafraichir());
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Demande envoyée avec succès.')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.requestSentSuccess)));
       Navigator.of(context).pop();
     } on ApiException catch (e) {
       setState(() => _erreur = e.message);
@@ -61,8 +62,11 @@ class _CreateDemandeScreenState extends State<CreateDemandeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.watch<LocaleProvider>().s;
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Nouvelle demande')),
+      appBar: AppBar(title: Text(s.createRequestTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -71,47 +75,76 @@ class _CreateDemandeScreenState extends State<CreateDemandeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Card(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  child: ListTile(
-                    title: Text(widget.service.nom, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text(widget.service.description),
-                    trailing: Text('${widget.service.prixIndicatif} €'),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(iconForServiceName(widget.service.nom), color: scheme.onPrimaryContainer),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.service.nom,
+                              style: TextStyle(fontWeight: FontWeight.bold, color: scheme.onPrimaryContainer),
+                            ),
+                            Text(
+                              widget.service.description,
+                              style: TextStyle(fontSize: 12, color: scheme.onPrimaryContainer),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Text('${widget.service.prixIndicatif} €', style: TextStyle(color: scheme.onPrimaryContainer)),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
                 TextFormField(
                   controller: _descriptionCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Description de la demande',
-                    prefixIcon: Icon(Icons.description_outlined),
+                  decoration: InputDecoration(
+                    labelText: s.description,
+                    hintText: s.descriptionHint,
+                    prefixIcon: const Icon(Icons.description_outlined),
                   ),
                   maxLines: 3,
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _adresseCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Adresse',
-                    prefixIcon: Icon(Icons.location_on_outlined),
-                  ),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null,
+                  decoration: InputDecoration(labelText: s.address, prefixIcon: const Icon(Icons.location_on_outlined)),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Icon(Icons.info_outline, size: 16, color: scheme.onSurfaceVariant),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(s.createRequestHelper, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                    ),
+                  ],
                 ),
                 if (_erreur != null) ...[
                   const SizedBox(height: 16),
-                  Text(_erreur!, style: TextStyle(color: Theme.of(context).colorScheme.error), textAlign: TextAlign.center),
+                  Text(_erreur!, style: TextStyle(color: scheme.error), textAlign: TextAlign.center),
                 ],
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: _envoiEnCours ? null : _envoyer,
                   child: _envoiEnCours
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: scheme.onPrimary),
                         )
-                      : const Text('Envoyer la demande'),
+                      : Text(s.createRequestSubmit),
                 ),
               ],
             ),

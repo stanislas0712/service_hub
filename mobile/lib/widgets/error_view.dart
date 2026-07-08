@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/locale_provider.dart';
 
 /// Message d'erreur avec bouton "Réessayer", utilisé partout où un appel
 /// réseau peut échouer (timeout, serveur injoignable, erreur API...).
@@ -10,6 +13,7 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.watch<LocaleProvider>().s;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -23,7 +27,7 @@ class ErrorView extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Réessayer'),
+              label: Text(s.retry),
             ),
           ],
         ),

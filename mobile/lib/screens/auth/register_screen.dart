@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../providers/locale_provider.dart';
 import '../../routes.dart';
 
 /// Écran d'inscription : nom d'utilisateur, téléphone, mot de passe et
@@ -58,9 +59,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    final s = context.watch<LocaleProvider>().s;
+    final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Inscription')),
+      appBar: AppBar(title: Text(s.registerTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -71,74 +74,57 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 TextFormField(
                   controller: _usernameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: "Nom d'utilisateur",
-                    prefixIcon: Icon(Icons.person_outline),
-                  ),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null,
+                  decoration: InputDecoration(labelText: s.username, prefixIcon: const Icon(Icons.person_outline)),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _telephoneCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Téléphone',
-                    prefixIcon: Icon(Icons.phone_outlined),
-                  ),
+                  decoration: InputDecoration(labelText: s.telephone, prefixIcon: const Icon(Icons.phone_outlined)),
                   keyboardType: TextInputType.phone,
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Ce champ est requis' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _passwordCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Mot de passe',
-                    prefixIcon: Icon(Icons.lock_outline),
-                  ),
+                  decoration: InputDecoration(labelText: s.password, prefixIcon: const Icon(Icons.lock_outline)),
                   obscureText: true,
                   validator: (v) {
-                    if (v == null || v.isEmpty) return 'Ce champ est requis';
-                    if (v.length < 6) return 'Minimum 6 caractères';
+                    if (v == null || v.isEmpty) return s.requiredField;
+                    if (v.length < 8) return s.passwordMinLength;
                     return null;
                   },
                 ),
                 const SizedBox(height: 20),
-                Text('Rôle', style: Theme.of(context).textTheme.labelLarge),
-                RadioGroup<String>(
-                  groupValue: _role,
-                  onChanged: (v) => setState(() => _role = v!),
-                  child: const Column(
-                    children: [
-                      RadioListTile<String>(
-                        title: Text('Client'),
-                        subtitle: Text('Je souhaite demander des services'),
-                        value: 'client',
-                      ),
-                      RadioListTile<String>(
-                        title: Text('Prestataire'),
-                        subtitle: Text('Je souhaite réaliser des services'),
-                        value: 'prestataire',
-                      ),
-                    ],
+                Text(s.role, style: Theme.of(context).textTheme.labelLarge),
+                const SizedBox(height: 8),
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: RadioGroup<String>(
+                    groupValue: _role,
+                    onChanged: (v) => setState(() => _role = v!),
+                    child: Column(
+                      children: [
+                        RadioListTile<String>(title: Text(s.roleClient), subtitle: Text(s.roleClientSub), value: 'client'),
+                        RadioListTile<String>(title: Text(s.rolePrestataire), subtitle: Text(s.rolePrestataireSub), value: 'prestataire'),
+                      ],
+                    ),
                   ),
                 ),
                 if (authProvider.erreur != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    authProvider.erreur!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
-                    textAlign: TextAlign.center,
-                  ),
+                  const SizedBox(height: 16),
+                  Text(authProvider.erreur!, style: TextStyle(color: scheme.error), textAlign: TextAlign.center),
                 ],
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
                 FilledButton(
                   onPressed: authProvider.chargement ? null : _sInscrire,
                   child: authProvider.chargement
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: scheme.onPrimary),
                         )
-                      : const Text("S'inscrire"),
+                      : Text(s.signUp),
                 ),
               ],
             ),
