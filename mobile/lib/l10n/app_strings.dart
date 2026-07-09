@@ -219,6 +219,11 @@ class Strings {
       _fr ? 'Vous ne trouvez pas votre service ?' : "Can't find your service?";
   String get createServiceClient =>
       _fr ? 'Créer un service' : 'Create a service';
+  String get editServiceTitle => _fr ? 'Modifier le service' : 'Edit service';
+  String get editServiceSubmit =>
+      _fr ? 'Enregistrer les modifications' : 'Save changes';
+  String get serviceUpdated =>
+      _fr ? 'Service mis à jour avec succès.' : 'Service updated successfully.';
 
   // Navigation
   String get navServices => _fr ? 'Services' : 'Services';

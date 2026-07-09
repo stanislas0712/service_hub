@@ -86,4 +86,26 @@ class ServicesProvider extends ChangeNotifier {
     notifyListeners();
     return service;
   }
+
+  /// Modifie un service existant (prestataire) et remplace l'entrée locale
+  /// correspondante sans recharger toute la liste depuis le serveur.
+  Future<ServiceModel> modifierService({
+    required int id,
+    required String nom,
+    required String description,
+    required String prixIndicatif,
+  }) async {
+    final service = await servicesApi.modifierService(
+      id: id,
+      nom: nom,
+      description: description,
+      prixIndicatif: prixIndicatif,
+    );
+    services = [
+      for (final s in services)
+        if (s.id == id) service else s,
+    ];
+    notifyListeners();
+    return service;
+  }
 }

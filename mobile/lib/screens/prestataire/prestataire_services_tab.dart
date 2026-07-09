@@ -10,8 +10,8 @@ import '../../widgets/search_field.dart';
 import '../create_service_screen.dart';
 
 /// Onglet prestataire "Services" : catalogue des services, avec un bouton
-/// pour en proposer un nouveau (seuls les prestataires peuvent en créer
-/// côté API).
+/// pour en proposer un nouveau et un tap sur une carte existante pour la
+/// modifier (seuls les prestataires peuvent créer/modifier côté API).
 class PrestataireServicesTab extends StatefulWidget {
   const PrestataireServicesTab({super.key});
 
@@ -95,47 +95,59 @@ class _PrestataireServicesTabState extends State<PrestataireServicesTab> {
                 itemCount: provider.services.length,
                 itemBuilder: (context, i) {
                   final service = provider.services[i];
-                  return Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: scheme.outlineVariant),
+                  return Material(
+                    color: scheme.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
                       borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: scheme.primaryContainer,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            iconForServiceName(service.nom),
-                            color: scheme.onPrimaryContainer,
-                            size: 24,
-                          ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => CreateServiceScreen(service: service),
                         ),
-                        const Spacer(),
-                        Text(
-                          service.nom,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: scheme.outlineVariant),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${service.prixIndicatif} FCFA',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: scheme.onSurfaceVariant,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: scheme.primaryContainer,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                iconForServiceName(service.nom),
+                                color: scheme.onPrimaryContainer,
+                                size: 24,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              service.nom,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${service.prixIndicatif} FCFA',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   );
                 },

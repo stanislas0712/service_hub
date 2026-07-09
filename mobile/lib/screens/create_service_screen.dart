@@ -6,15 +6,17 @@ import '../providers/locale_provider.dart';
 import '../providers/services_provider.dart';
 import '../services/api_exception.dart';
 
-/// Formulaire d'ajout d'un service, ouvert au client comme au prestataire
-/// (un client peut créer le service qu'il recherche s'il n'existe pas
-/// encore). Si [onCreated] est fourni, l'appelant décide de la suite
-/// (ex. enchaîner directement sur la création d'une demande côté client)
-/// plutôt que de simplement revenir en arrière.
+/// Formulaire d'ajout ou de modification d'un service, ouvert au client
+/// comme au prestataire (un client peut créer le service qu'il recherche
+/// s'il n'existe pas encore ; seul le prestataire peut modifier un service
+/// déjà enregistré, voir [service]). Si [onCreated] est fourni, l'appelant
+/// décide de la suite (ex. enchaîner directement sur la création d'une
+/// demande côté client) plutôt que de simplement revenir en arrière.
 class CreateServiceScreen extends StatefulWidget {
   final ValueChanged<ServiceModel>? onCreated;
+  final ServiceModel? service;
 
-  const CreateServiceScreen({super.key, this.onCreated});
+  const CreateServiceScreen({super.key, this.onCreated, this.service});
 
   @override
   State<CreateServiceScreen> createState() => _CreateServiceScreenState();
@@ -22,11 +24,17 @@ class CreateServiceScreen extends StatefulWidget {
 
 class _CreateServiceScreenState extends State<CreateServiceScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nomCtrl = TextEditingController();
-  final _descriptionCtrl = TextEditingController();
-  final _prixCtrl = TextEditingController();
+  late final _nomCtrl = TextEditingController(text: widget.service?.nom);
+  late final _descriptionCtrl = TextEditingController(
+    text: widget.service?.description,
+  );
+  late final _prixCtrl = TextEditingController(
+    text: widget.service?.prixIndicatif,
+  );
   bool _envoiEnCours = false;
   String? _erreur;
+
+  bool get _modeEdition => widget.service != null;
 
   @override
   void dispose() {
@@ -44,18 +52,28 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
       _erreur = null;
     });
     try {
-      final service = await context.read<ServicesProvider>().creerService(
-        nom: _nomCtrl.text.trim(),
-        description: _descriptionCtrl.text.trim(),
-        prixIndicatif: _prixCtrl.text.trim(),
-      );
+      final provider = context.read<ServicesProvider>();
+      final service = _modeEdition
+          ? await provider.modifierService(
+              id: widget.service!.id,
+              nom: _nomCtrl.text.trim(),
+              description: _descriptionCtrl.text.trim(),
+              prixIndicatif: _prixCtrl.text.trim(),
+            )
+          : await provider.creerService(
+              nom: _nomCtrl.text.trim(),
+              description: _descriptionCtrl.text.trim(),
+              prixIndicatif: _prixCtrl.text.trim(),
+            );
       if (!mounted) return;
       if (widget.onCreated != null) {
         widget.onCreated!(service);
       } else {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(s.serviceAdded)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(_modeEdition ? s.serviceUpdated : s.serviceAdded),
+          ),
+        );
         Navigator.of(context).pop();
       }
     } on ApiException catch (e) {
@@ -70,7 +88,9 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
     final s = context.watch<LocaleProvider>().s;
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.newServiceTitle)),
+      appBar: AppBar(
+        title: Text(_modeEdition ? s.editServiceTitle : s.newServiceTitle),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -139,7 +159,11 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : Text(s.addServiceSubmit),
+                      : Text(
+                          _modeEdition
+                              ? s.editServiceSubmit
+                              : s.addServiceSubmit,
+                        ),
                 ),
               ],
             ),

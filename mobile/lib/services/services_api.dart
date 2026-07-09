@@ -28,7 +28,7 @@ class ServicesApi {
     }
   }
 
-  /// Réservé aux prestataires côté API : le backend renvoie 403 sinon.
+  /// Ouvert au client comme au prestataire (voir ServiceDetailView côté API).
   Future<ServiceModel> creerService({
     required String nom,
     required String description,
@@ -37,6 +37,28 @@ class ServicesApi {
     try {
       final reponse = await apiClient.dio.post(
         '/services/',
+        data: {
+          'nom': nom,
+          'description': description,
+          'prix_indicatif': prixIndicatif,
+        },
+      );
+      return ServiceModel.fromJson(reponse.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  /// Réservé aux prestataires côté API : le backend renvoie 403 sinon.
+  Future<ServiceModel> modifierService({
+    required int id,
+    required String nom,
+    required String description,
+    required String prixIndicatif,
+  }) async {
+    try {
+      final reponse = await apiClient.dio.patch(
+        '/services/$id/',
         data: {
           'nom': nom,
           'description': description,
