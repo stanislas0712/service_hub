@@ -45,6 +45,12 @@ class Strings {
       ? 'Un code à 6 chiffres a été envoyé par SMS. Saisissez-le avec votre nouveau mot de passe.'
       : 'A 6-digit code was sent by SMS. Enter it along with your new password.';
   String get resetCode => _fr ? 'Code reçu par SMS' : 'Code received by SMS';
+  String get resendCode => _fr ? 'Renvoyer le code' : 'Resend code';
+  String resendCodeIn(int secondes) =>
+      _fr ? 'Renvoyer le code (${secondes}s)' : 'Resend code (${secondes}s)';
+  String demoCodeSnackbar(String code) => _fr
+      ? 'Pas de SMS réel dans cette démo — code : $code'
+      : 'No real SMS in this demo — code: $code';
   String get resetPassword =>
       _fr ? 'Réinitialiser le mot de passe' : 'Reset password';
   String get passwordResetSuccess => _fr

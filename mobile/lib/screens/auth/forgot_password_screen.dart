@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../providers/locale_provider.dart';
 
+const _dureeAvantRenvoi = 60;
+
 /// Réinitialisation du mot de passe en deux étapes : (1) nom
 /// d'utilisateur + téléphone -> envoi d'un code par SMS (simulé côté
 /// backend, voir authentication/sms.py), (2) code + nouveau mot de passe.
 /// Le téléphone seul ne suffit jamais à réinitialiser : il faut prouver
-/// qu'on a bien reçu le code.
+/// qu'on a bien reçu le code. Un renvoi est possible après 60 secondes.
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -26,9 +30,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _confirmationCtrl = TextEditingController();
 
   bool _codeEnvoye = false;
+  int _secondesAvantRenvoi = 0;
+  Timer? _minuteur;
 
   @override
   void dispose() {
+    _minuteur?.cancel();
     _usernameCtrl.dispose();
     _telephoneCtrl.dispose();
     _codeCtrl.dispose();
@@ -37,16 +44,51 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
+  void _demarrerDecompte() {
+    _minuteur?.cancel();
+    setState(() => _secondesAvantRenvoi = _dureeAvantRenvoi);
+    _minuteur = Timer.periodic(const Duration(seconds: 1), (minuteur) {
+      if (!mounted) {
+        minuteur.cancel();
+        return;
+      }
+      if (_secondesAvantRenvoi <= 1) {
+        minuteur.cancel();
+        setState(() => _secondesAvantRenvoi = 0);
+      } else {
+        setState(() => _secondesAvantRenvoi -= 1);
+      }
+    });
+  }
+
   Future<void> _demanderCode() async {
     if (!_formKeyEtape1.currentState!.validate()) return;
+    await _envoyerCode();
+  }
 
+  Future<void> _renvoyerCode() async {
+    if (_secondesAvantRenvoi > 0) return;
+    await _envoyerCode();
+  }
+
+  Future<void> _envoyerCode() async {
     final authProvider = context.read<AuthProvider>();
+    final s = context.read<LocaleProvider>().s;
     final ok = await authProvider.demanderCodeReinitialisation(
       username: _usernameCtrl.text.trim(),
       telephone: _telephoneCtrl.text.trim(),
     );
     if (!mounted) return;
-    if (ok) setState(() => _codeEnvoye = true);
+    if (ok) {
+      setState(() => _codeEnvoye = true);
+      _demarrerDecompte();
+      final codeDemo = authProvider.codeDemo;
+      if (codeDemo != null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(s.demoCodeSnackbar(codeDemo))));
+      }
+    }
   }
 
   Future<void> _confirmer() async {
@@ -170,7 +212,20 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             validator: (v) =>
                 (v == null || v.trim().isEmpty) ? s.requiredField : null,
           ),
-          const SizedBox(height: 16),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: (_secondesAvantRenvoi > 0 || authProvider.chargement)
+                  ? null
+                  : _renvoyerCode,
+              child: Text(
+                _secondesAvantRenvoi > 0
+                    ? s.resendCodeIn(_secondesAvantRenvoi)
+                    : s.resendCode,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
           TextFormField(
             controller: _nouveauCtrl,
             obscureText: true,

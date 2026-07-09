@@ -181,6 +181,12 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Code renvoyé par le backend en mode développement/démo uniquement
+  // (pas de vraie passerelle SMS dans ce périmètre) : permet à l'écran
+  // "Mot de passe oublié" de l'afficher pour tester le flux sans accès
+  // à la console du serveur. Toujours null en production.
+  String? codeDemo;
+
   /// Étape 1/2 de la réinitialisation de mot de passe, depuis l'écran de
   /// connexion, sans session existante : demande l'envoi d'un code par SMS.
   Future<bool> demanderCodeReinitialisation({
@@ -191,7 +197,7 @@ class AuthProvider extends ChangeNotifier {
     erreur = null;
     notifyListeners();
     try {
-      await authService.demanderCodeReinitialisation(
+      codeDemo = await authService.demanderCodeReinitialisation(
         username: username,
         telephone: telephone,
       );

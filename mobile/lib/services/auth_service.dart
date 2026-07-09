@@ -122,15 +122,21 @@ class AuthService {
 
   /// Étape 1/2 de la réinitialisation de mot de passe : demande l'envoi
   /// d'un code par SMS (simulé côté backend) au numéro déclaré du compte.
-  Future<void> demanderCodeReinitialisation({
+  ///
+  /// Renvoie le code en clair si le backend tourne en mode
+  /// développement/démo (`code_demo`, absent en production) : il n'y a
+  /// pas de vraie passerelle SMS dans ce périmètre, ce champ permet de
+  /// tester le flux sans accès à la console du serveur.
+  Future<String?> demanderCodeReinitialisation({
     required String username,
     required String telephone,
   }) async {
     try {
-      await apiClient.dio.post(
+      final reponse = await apiClient.dio.post(
         '/auth/mot-de-passe-oublie/demander-code/',
         data: {'username': username, 'telephone': telephone},
       );
+      return (reponse.data as Map<String, dynamic>)['code_demo'] as String?;
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
