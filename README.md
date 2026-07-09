@@ -4,8 +4,9 @@ Application de mise en relation entre clients et prestataires de services
 de proximité (plomberie, ménage, jardinage...). Un **client** crée une
 demande de service, n'importe quel **prestataire** peut la prendre en
 charge et faire progresser son statut jusqu'au paiement (simulation
-mobile money). Un troisième rôle, **admin**, supervise l'ensemble depuis
-un tableau de bord dédié.
+mobile money). Un troisième rôle, **admin**, voit toutes les demandes
+sans restriction et gère les utilisateurs depuis l'interface
+d'administration Django.
 
 Projet composé de deux parties indépendantes dans ce dépôt :
 
@@ -33,14 +34,14 @@ API complète).
 
 ## Prérequis
 
-**Backend**
+### Backend
 
 - Python 3.10+
 - PostgreSQL 14+ installé et démarré localement (ou accessible en réseau)
 - *Alternative* : Docker + Docker Compose (aucune installation locale de
   Python/PostgreSQL nécessaire, voir plus bas)
 
-**Mobile**
+### Mobile
 
 - Flutter 3.32+ (stable) — `flutter doctor` doit être vert sur la ligne
   "Android toolchain"
@@ -56,7 +57,7 @@ git clone <url-du-dépôt>
 cd brodway
 ```
 
-**Backend**
+Backend :
 
 ```bash
 cd backend
@@ -76,7 +77,7 @@ dans [`backend/README.md`](backend/README.md#base-de-données-postgresql).
 python manage.py migrate
 ```
 
-**Mobile**
+Mobile :
 
 ```bash
 cd mobile
@@ -85,7 +86,7 @@ flutter pub get
 
 ## Lancement du backend
 
-**Option A — en local**
+Option A — en local :
 
 ```bash
 cd backend
@@ -96,8 +97,8 @@ python manage.py runserver 0.0.0.0:8000
 depuis un émulateur (`http://10.0.2.2:8000/api`) ou depuis un téléphone
 physique sur le même Wi-Fi (`http://<IP-du-PC>:8000/api`).
 
-**Option B — via Docker Compose** (backend + PostgreSQL, sans rien
-installer localement à part Docker)
+Option B — via Docker Compose (backend + PostgreSQL, sans rien installer
+localement à part Docker) :
 
 ```bash
 docker compose up --build
@@ -108,7 +109,7 @@ appliquées automatiquement. Détails : [`backend/README.md`](backend/README.md#
 
 ## Lancement / installation de l'application mobile
 
-**En mode développement** (hot reload, appareil branché ou émulateur) :
+En mode développement (hot reload, appareil branché ou émulateur) :
 
 ```bash
 cd mobile
@@ -118,8 +119,8 @@ flutter run --dart-define=API_URL=http://10.0.2.2:8000/api
 Remplacer `10.0.2.2` (émulateur uniquement) par l'IP Wi-Fi du PC pour un
 appareil physique, ex. `http://192.168.1.20:8000/api`.
 
-**En APK autonome** (installation sans câble ni `flutter run`, comme pour
-une présentation/démo) :
+En APK autonome (installation sans câble ni `flutter run`, comme pour une
+présentation/démo) :
 
 ```bash
 flutter build apk --release --dart-define=API_URL=http://<IP-Wi-Fi-du-PC>:8000/api
@@ -162,9 +163,10 @@ python manage.py createsuperuser
 ```
 
 puis en modifiant son `role` en `admin` depuis `/admin/` (ou le shell
-Django). Il donne accès au tableau de bord admin dans l'app (liste des
-utilisateurs, toutes les demandes) en plus de l'interface `/admin/`
-Django classique.
+Django). Côté API, ce rôle voit toutes les demandes sans filtre
+(`GET /demandes/`) ; la liste des utilisateurs (nom, téléphone, mot de
+passe haché, rôle, statut) n'est visible que dans l'interface `/admin/`
+Django (thème Jazzmin), pas dans l'app mobile.
 
 ## Tests
 
@@ -180,8 +182,12 @@ cd mobile && flutter test
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — choix de stack, gestion des
   rôles/sécurité, stockage du jeton JWT, limites connues, Docker/CI.
-- [`backend/README.md`](backend/README.md) — modèle de données,
-  référence complète de l'API, choix techniques backend.
+- [`Doc_Api/MODELE_DONNEES.md`](Doc_Api/MODELE_DONNEES.md) — tables et
+  relations du modèle de données.
+- [`Doc_Api/API.md`](Doc_Api/API.md) — référence complète des endpoints
+  de l'API (méthode, rôle requis, corps, réponses, erreurs).
+- [`backend/README.md`](backend/README.md) — installation, migrations,
+  choix techniques backend.
 - [`mobile/README.md`](mobile/README.md) — build APK signé, structure
   du code Flutter, choix techniques mobile.
 - [`mobile/ARCHITECTURE.md`](mobile/ARCHITECTURE.md) — détail de
