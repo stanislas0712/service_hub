@@ -56,3 +56,14 @@ class ServicePermissionTests(APITestCase):
         self.client.force_authenticate(self.client_user)
         reponse = self.client.patch(f'/api/services/{service.id}/', {'prix_indicatif': '65.00'})
         self.assertEqual(reponse.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_search_ignores_accents(self):
+        # Un client qui tape "demenagement" (sans accent) doit retrouver
+        # le service "Déménagement" (avec accent) enregistré en base.
+        Service.objects.create(nom='Déménagement', description='Aide au demenagement', prix_indicatif='120.00')
+        Service.objects.create(nom='Jardinage', description='Entretien du jardin', prix_indicatif='35.00')
+        self.client.force_authenticate(self.client_user)
+        reponse = self.client.get('/api/services/', {'q': 'demenagement'})
+        self.assertEqual(reponse.status_code, status.HTTP_200_OK)
+        noms = [s['nom'] for s in reponse.data['results']]
+        self.assertEqual(noms, ['Déménagement'])

@@ -159,6 +159,15 @@ class DemandeWorkflowTests(APITestCase):
         reponse = self.client.get('/api/demandes/', {'q': 'introuvable'})
         self.assertEqual(reponse.data['count'], 0)
 
+    def test_demande_search_ignores_accents(self):
+        self.client.force_authenticate(self.client_user)
+        self.client.post('/api/demandes/', {
+            'service': self.service.id, 'description': 'Déménagement urgent', 'adresse': '1 rue Test',
+        })
+
+        reponse = self.client.get('/api/demandes/', {'q': 'demenagement'})
+        self.assertEqual(reponse.data['count'], 1)
+
     def test_admin_voit_toutes_les_demandes(self):
         self._creer_demande()
         autre_client = User.objects.create_user(

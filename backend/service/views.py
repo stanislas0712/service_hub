@@ -1,6 +1,8 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 
+from common.texte import normaliser
+
 from .models import Service
 from .serializers import ServiceSerializer
 
@@ -18,7 +20,12 @@ class ServiceListView(generics.ListCreateAPIView):
         queryset = Service.objects.all()
         recherche = self.request.query_params.get('q')
         if recherche:
-            queryset = queryset.filter(nom__icontains=recherche)
+            # Recherche insensible aux accents (ex : "demenagement" doit
+            # retrouver "Déménagement") : pas possible avec un simple
+            # icontains SQL, donc filtrée en Python après normalisation.
+            # Le catalogue reste de taille modeste, ce coût est négligeable.
+            cible = normaliser(recherche)
+            queryset = [s for s in queryset if cible in normaliser(s.nom)]
         return queryset
 
 

@@ -4,6 +4,7 @@ from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from common.texte import normaliser
 from paiement.models import Paiement
 
 from .models import Demande
@@ -34,17 +35,24 @@ class DemandeListCreateView(generics.ListCreateAPIView):
         else:
             queryset = Demande.objects.filter(client=user)
 
+        queryset = queryset.select_related('service', 'client', 'prestataire')
+
         statut = self.request.query_params.get('statut')
         if statut:
             queryset = queryset.filter(statut=statut)
 
         recherche = self.request.query_params.get('q')
         if recherche:
-            queryset = queryset.filter(
-                Q(service__nom__icontains=recherche)
-                | Q(description__icontains=recherche)
-                | Q(adresse__icontains=recherche)
-            )
+            # Recherche insensible aux accents (voir service/views.py) :
+            # filtrée en Python plutôt qu'en SQL, sur un queryset déjà
+            # borné par le rôle/statut donc de taille raisonnable.
+            cible = normaliser(recherche)
+            queryset = [
+                d for d in queryset
+                if cible in normaliser(d.service.nom)
+                or cible in normaliser(d.description)
+                or cible in normaliser(d.adresse)
+            ]
         return queryset
 
     def create(self, request, *args, **kwargs):
