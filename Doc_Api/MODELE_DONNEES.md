@@ -39,6 +39,20 @@ Demande (request)
 Propriétés Python (non stockées, dérivées de `role`) : `est_client`,
 `est_prestataire`, `est_admin`.
 
+## `CodeReinitialisation` (app `authentication`)
+
+Code à usage unique pour la réinitialisation de mot de passe (voir
+`Doc_Api/API.md`, section `/auth/mot-de-passe-oublie/`).
+
+| Champ         | Type                                  | Contraintes / notes |
+|---------------|----------------------------------------|----------------------|
+| `id`          | `AutoField`                            | Clé primaire |
+| `utilisateur` | `ForeignKey(User, on_delete=CASCADE)`   | `related_name='codes_reinitialisation'` |
+| `code`        | `CharField(max_length=6)`              | 6 chiffres, généré aléatoirement (`secrets.randbelow`) |
+| `cree_le`     | `DateTimeField(auto_now_add=True)`     | |
+| `expire_le`   | `DateTimeField`                        | `cree_le` + 10 minutes |
+| `utilise`     | `BooleanField`                         | Défaut `False` ; passe à `True` après une confirmation réussie, empêchant tout rejeu du même code |
+
 ## `Service` (app `service`)
 
 Catalogue des services proposés (ex. Plomberie, Ménage...).

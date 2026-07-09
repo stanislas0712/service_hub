@@ -73,9 +73,15 @@ en profite) :
   l'access token expiré (401) avant de rejouer la requête d'origine. Si
   le refresh échoue (refresh token expiré/invalide), la session est
   fermée et l'utilisateur renvoyé à l'écran de connexion.
-- Côté serveur, les tokens sont stateless (SimpleJWT signés HMAC) : pas
-  de session stockée en base, pas de blocklist de tokens révoqués (voir
-  limites ci-dessous).
+- Côté serveur, les refresh tokens sont suivis en base
+  (`rest_framework_simplejwt.token_blacklist`) : ils tournent à chaque
+  rafraîchissement (`ROTATE_REFRESH_TOKENS`) et sont blacklistés à la
+  déconnexion (`POST /auth/logout/`) ainsi qu'à tout changement ou
+  réinitialisation de mot de passe — un jeton intercepté ne survit pas
+  à l'action qui a motivé sa révocation. Les access tokens restent
+  stateless (signature HMAC, 30 min) : leur révocation individuelle
+  n'est pas possible avant expiration, seul le refresh qui les
+  renouvelle peut être coupé.
 
 ## Limites connues
 
@@ -83,9 +89,6 @@ en profite) :
   historique reconstruit à partir du statut courant et de la date de
   création (pas de table d'événements en base). Un changement de statut
   n'enregistre pas de timestamp dédié.
-- **Pas de révocation de token** : un access token volé reste valide
-  jusqu'à expiration (30 min) ; SimpleJWT ne blackliste pas les refresh
-  tokens à la déconnexion dans la configuration actuelle.
 - **Attribution automatique du prestataire** (premier arrivé) plutôt
   qu'un vrai flux de mise en relation/matching.
 - **Pas de tests end-to-end automatisés** de l'app mobile contre un vrai
@@ -93,14 +96,19 @@ en profite) :
   validé manuellement endpoint par endpoint en plus des tests
   automatisés — voir `backend/request/tests.py` et
   `mobile/test/`).
-- **`DEBUG=True` par défaut** et pas de configuration HTTPS : acceptable
-  pour ce test (backend lancé en local), à revoir avant tout déploiement
-  réel (voir `.env.example`).
+- **Pas de HTTPS entre le téléphone et le backend** : l'API tourne en
+  HTTP sur le réseau Wi-Fi local (voir `mobile/README.md`), et
+  `android:usesCleartextTraffic="true"` reste nécessaire tant qu'aucun
+  certificat n'est disponible pour l'IP du poste de développement. Les
+  en-têtes `SECURE_SSL_REDIRECT`/HSTS sont déjà en place côté Django
+  (actifs dès que `DEBUG=False`), à activer conjointement avec un vrai
+  certificat pour un déploiement réel.
 - **Mode hors-ligne en lecture seule** : `CacheService` (mobile) garde en
-  local la dernière liste de services/demandes chargée avec succès (sans
-  recherche/filtre actif) et l'affiche avec un bandeau "Hors ligne" si le
-  réseau tombe. Aucune création/modification n'est possible hors-ligne :
-  pas de file d'actions à resynchroniser (choix assumé, voir ci-dessous).
+  local, via `flutter_secure_storage`, la dernière liste de
+  services/demandes chargée avec succès (sans recherche/filtre actif) et
+  l'affiche avec un bandeau "Hors ligne" si le réseau tombe. Aucune
+  création/modification n'est possible hors-ligne : pas de file
+  d'actions à resynchroniser (choix assumé, voir ci-dessous).
 
 ## Évolutions futures possibles
 

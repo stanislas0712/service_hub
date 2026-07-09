@@ -6,18 +6,26 @@ préfixées par `/api/` (ex. base locale : `http://localhost:8000/api`).
 ## Authentification
 
 Toutes les routes, sauf `/auth/register/`, `/auth/login/`,
-`/auth/refresh/` et `/auth/mot-de-passe-oublie/`, nécessitent un header :
+`/auth/refresh/` et les deux endpoints `/auth/mot-de-passe-oublie/...`,
+nécessitent un header :
 
 ```
 Authorization: Bearer <access_token>
 ```
 
 - **Access token** : durée de vie 30 minutes.
-- **Refresh token** : durée de vie 7 jours, non renouvelé automatiquement
-  à l'usage (`ROTATE_REFRESH_TOKENS = False`).
-- Pas de blacklist de refresh token à la déconnexion (voir limites
-  connues dans `ARCHITECTURE.md`) : la déconnexion est gérée côté client
-  (suppression des jetons stockés).
+- **Refresh token** : durée de vie 7 jours. À chaque rafraîchissement,
+  l'ancien refresh token est blacklisté et un nouveau est émis
+  (`ROTATE_REFRESH_TOKENS = True`, `BLACKLIST_AFTER_ROTATION = True`,
+  app `rest_framework_simplejwt.token_blacklist`).
+- La déconnexion (`POST /auth/logout/`) blackliste explicitement le
+  refresh token fourni. Un changement ou une réinitialisation de mot de
+  passe blackliste également tous les jetons déjà émis pour le compte
+  (voir `authentication/tokens.py::revoquer_tous_les_jetons`).
+- **Limite de débit** : `login` (5/min) et `mot_de_passe_oublie` (3/h)
+  ont des scopes de throttling dédiés, en plus des limites globales
+  anonyme (30/h) et authentifié (1000/h) — voir `REST_FRAMEWORK` dans
+  `config/settings.py`.
 
 ## Pagination
 
@@ -85,13 +93,30 @@ générique.
 - `{"detail": "Mot de passe incorrect."}` — compte trouvé, mauvais mot de passe.
 - `{"detail": "Ce compte est désactivé."}` — compte existant mais `is_active = False`.
 
-### `POST /auth/refresh/`
+**Erreur** `429` au-delà de 5 tentatives par minute (scope `login`).
 
-Vue standard `TokenRefreshView` (SimpleJWT).
+### `POST /auth/logout/`
+
+Blackliste le refresh token fourni : il ne peut plus être rejoué même
+s'il a été intercepté après la déconnexion. Réservé à l'utilisateur
+authentifié (access token encore valide au moment de l'appel).
 
 **Corps** : `{"refresh": "..."}`
 
-**Réponse** `200 OK` : `{"access": "..."}`
+**Réponse** `204 No Content` (y compris si le jeton fourni est déjà
+invalide/expiré — la déconnexion ne doit jamais échouer côté client).
+
+### `POST /auth/refresh/`
+
+Vue standard `TokenRefreshView` (SimpleJWT). L'ancien refresh token est
+blacklisté et remplacé par un nouveau (`ROTATE_REFRESH_TOKENS = True`).
+
+**Corps** : `{"refresh": "..."}`
+
+**Réponse** `200 OK` : `{"access": "...", "refresh": "..."}`
+
+**Erreur** `401` si le refresh token est expiré, invalide, ou déjà
+blacklisté (déconnexion, changement de mot de passe...).
 
 ### `GET /auth/me/`
 
@@ -135,25 +160,51 @@ client, ou détachées (`prestataire = null`) s'il était prestataire (voir
 **Erreur** `400` si l'ancien mot de passe est incorrect, ou si le nouveau
 ne passe pas les validateurs Django.
 
-### `POST /auth/mot-de-passe-oublie/`
+Blackliste au passage tous les refresh tokens déjà émis pour ce compte
+(voir plus haut).
 
-Réinitialisation du mot de passe sans authentification. Accès libre
-(`AllowAny`) : l'identité est vérifiée par la correspondance
-`username` + `telephone` (pas de passerelle SMS/OTP réelle dans le
-périmètre du test — même logique de simulation que le paiement mobile
-money).
+### `POST /auth/mot-de-passe-oublie/demander-code/`
+
+Étape 1/2 de la réinitialisation. Accès libre (`AllowAny`), limité à 3
+requêtes/heure (scope `mot_de_passe_oublie`). Vérifie que `username` et
+`telephone` correspondent au même compte, puis génère un code à 6
+chiffres valable 10 minutes, envoyé par SMS (simulé : journalisé côté
+serveur, voir `authentication/sms.py` — pas de passerelle SMS réelle
+dans le périmètre du test). Ne modifie aucun mot de passe.
 
 **Corps** :
 
 ```json
-{ "username": "awa", "telephone": "0700000001", "nouveau_mot_de_passe": "..." }
+{ "username": "awa", "telephone": "0700000001" }
+```
+
+**Réponse** `200 OK` : `{"detail": "Un code de vérification a été envoyé par SMS."}`
+
+**Erreur** `400` : `{"non_field_errors": ["Aucun compte ne correspond à ce nom d'utilisateur et ce numéro de téléphone."]}`
+(message volontairement générique — ne révèle pas lequel des deux champs est en cause).
+
+### `POST /auth/mot-de-passe-oublie/confirmer/`
+
+Étape 2/2. Accès libre (`AllowAny`), même limite de débit. Vérifie le
+code généré à l'étape précédente (non expiré, non déjà utilisé) avant
+d'autoriser le changement de mot de passe.
+
+**Corps** :
+
+```json
+{ "username": "awa", "code": "483920", "nouveau_mot_de_passe": "..." }
 ```
 
 **Réponse** `200 OK` : `{"detail": "Mot de passe réinitialisé avec succès."}`
 
-**Erreur** `400` si aucun compte ne correspond à ce couple
-username/téléphone, ou si le nouveau mot de passe ne passe pas les
-validateurs Django.
+**Erreur** `400` : `{"non_field_errors": ["Code invalide ou expiré."]}` si
+le code ne correspond pas, a expiré, ou a déjà été utilisé ; ou erreurs
+de validation Django si le nouveau mot de passe ne passe pas les
+validateurs.
+
+Blackliste au passage tous les refresh tokens déjà émis pour ce compte —
+si le mot de passe a été réinitialisé parce qu'un jeton avait fuité,
+l'accès de l'attaquant est immédiatement coupé.
 
 ---
 
@@ -323,13 +374,15 @@ une simulation purement visuelle, non transmis à l'API).
 | Méthode | URL | Rôle requis |
 |---|---|---|
 | POST | `/auth/register/` | Public |
-| POST | `/auth/login/` | Public |
-| POST | `/auth/refresh/` | Public (refresh token valide) |
+| POST | `/auth/login/` | Public (limité à 5/min) |
+| POST | `/auth/logout/` | Authentifié |
+| POST | `/auth/refresh/` | Public (refresh token valide et non blacklisté) |
 | GET | `/auth/me/` | Authentifié |
 | PATCH | `/auth/me/` | Authentifié |
 | DELETE | `/auth/me/` | Authentifié |
 | POST | `/auth/change-password/` | Authentifié |
-| POST | `/auth/mot-de-passe-oublie/` | Public |
+| POST | `/auth/mot-de-passe-oublie/demander-code/` | Public (limité à 3/h) |
+| POST | `/auth/mot-de-passe-oublie/confirmer/` | Public (limité à 3/h) |
 | GET | `/services/` | Authentifié |
 | POST | `/services/` | Authentifié (client ou prestataire) |
 | GET | `/services/{id}/` | Authentifié |

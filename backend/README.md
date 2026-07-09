@@ -189,22 +189,27 @@ créé uniquement quand `statut == terminee`).
 Toutes les routes sont préfixées par `/api/`. Sauf mention contraire,
 elles nécessitent un header `Authorization: Bearer <access_token>`.
 
-### Authentification
+Référence complète et à jour (tous les endpoints, corps, erreurs,
+limites de débit) : [`../Doc_Api/API.md`](../Doc_Api/API.md). Aperçu
+rapide de l'authentification :
 
 | Méthode | URL | Corps | Réponse |
 |---|---|---|---|
 | POST | `/auth/register/` | `{username, telephone, password, role}` | Profil créé (sans mot de passe) |
-| POST | `/auth/login/` | `{username, password}` | `{access, refresh}` |
-| POST | `/auth/refresh/` | `{refresh}` | `{access}` |
+| POST | `/auth/login/` | `{username, password}` | `{access, refresh}` (limité à 5/min) |
+| POST | `/auth/logout/` | `{refresh}` | Blackliste le refresh token |
+| POST | `/auth/refresh/` | `{refresh}` | `{access, refresh}` (rotation) |
 | GET | `/auth/me/` | — | `{id, username, telephone, role}` |
+| POST | `/auth/mot-de-passe-oublie/demander-code/` | `{username, telephone}` | Envoie un code par SMS (limité à 3/h) |
+| POST | `/auth/mot-de-passe-oublie/confirmer/` | `{username, code, nouveau_mot_de_passe}` | Réinitialise le mot de passe |
 
 `role` vaut `client` ou `prestataire` à l'inscription (l'API refuse
 `admin` sur cet endpoint, même en appel direct). Un 3e rôle, `admin`,
 existe : il voit toutes les demandes (`GET /demandes/` non filtré) et
 n'est attribuable que côté serveur (`createsuperuser` ou admin Django) —
 jamais via l'inscription. Le tableau de bord `/admin/` (thème Jazzmin)
-liste les utilisateurs avec username, téléphone, mot de passe haché
-(tronqué), rôle et statut (actif/inactif).
+liste les utilisateurs avec username, téléphone, rôle et statut
+(actif/inactif) — le mot de passe n'y est plus affiché, même haché.
 
 ### Services
 
