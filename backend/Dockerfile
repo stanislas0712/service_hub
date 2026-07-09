@@ -15,6 +15,10 @@ RUN pip install --no-cache-dir --default-timeout=180 --retries=10 -r requirement
 
 COPY . .
 
+# Le process Django ne doit pas tourner en root dans le conteneur.
+RUN useradd --create-home appuser && chown -R appuser:appuser /app
+USER appuser
+
 EXPOSE 8000
 
 CMD ["sh", "-c", "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"]

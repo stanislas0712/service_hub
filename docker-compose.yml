@@ -1,3 +1,6 @@
+# Secrets ci-dessous : valeurs de developpement jetables, isolees dans un
+# conteneur local (base Postgres propre a ce docker-compose, distincte de
+# celle de .env). Ne pas reutiliser pour un vrai deploiement.
 services:
   db:
     image: postgres:16-alpine
