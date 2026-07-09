@@ -12,7 +12,7 @@ d'administration Django.
 > backend doivent être sur le **même réseau Wi-Fi**. L'app mobile parle
 > à l'API via l'IP Wi-Fi du PC (pas `localhost`) : sans ça, la connexion,
 > le chargement des services et tout le reste ne fonctionneront pas.
-
+> le mode hors ligne ne permet pas de faire le CRUD des differentes requetes
 Projet composé de deux parties indépendantes dans ce dépôt :
 
 ```text
