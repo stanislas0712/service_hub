@@ -2,6 +2,9 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
+from .models import CodeReinitialisation
+from .tokens import revoquer_tous_les_jetons
+
 User = get_user_model()
 
 
@@ -66,25 +69,27 @@ class ChangePasswordSerializer(serializers.Serializer):
         user = self.context['request'].user
         user.set_password(self.validated_data['nouveau_mot_de_passe'])
         user.save(update_fields=['password'])
+        revoquer_tous_les_jetons(user)
         return user
 
 
-class ForgotPasswordSerializer(serializers.Serializer):
-    """Réinitialisation du mot de passe : POST /auth/mot-de-passe-oublie/
-    {username, telephone, nouveau_mot_de_passe}.
+class DemandeCodeReinitialisationSerializer(serializers.Serializer):
+    """Étape 1/2 : POST /auth/mot-de-passe-oublie/demander-code/
+    {username, telephone}.
 
-    L'identité est vérifiée par la correspondance username + téléphone
-    (pas de passerelle SMS/OTP réelle dans le périmètre du test — même
-    logique de simulation que le paiement mobile money)."""
+    Ne réinitialise rien : génère un code à usage unique envoyé au
+    téléphone déclaré, pour prouver que l'appelant y a bien accès avant
+    d'autoriser quoi que ce soit (voir CodeReinitialisation)."""
 
     username = serializers.CharField()
     telephone = serializers.CharField()
-    nouveau_mot_de_passe = serializers.CharField(write_only=True, validators=[validate_password])
 
     def validate(self, attrs):
         try:
             utilisateur = User.objects.get(username=attrs['username'], telephone=attrs['telephone'])
         except User.DoesNotExist:
+            # Message volontairement générique : ne pas révéler si c'est le
+            # nom d'utilisateur ou le téléphone qui ne correspond pas.
             raise serializers.ValidationError(
                 "Aucun compte ne correspond à ce nom d'utilisateur et ce numéro de téléphone."
             )
@@ -92,7 +97,45 @@ class ForgotPasswordSerializer(serializers.Serializer):
         return attrs
 
     def save(self):
+        return CodeReinitialisation.generer(self.validated_data['utilisateur'])
+
+
+class ConfirmerReinitialisationSerializer(serializers.Serializer):
+    """Étape 2/2 : POST /auth/mot-de-passe-oublie/confirmer/
+    {username, code, nouveau_mot_de_passe}.
+
+    Vérifie le code obtenu à l'étape 1 (non expiré, non déjà utilisé)
+    avant d'autoriser le changement de mot de passe."""
+
+    username = serializers.CharField()
+    code = serializers.CharField()
+    nouveau_mot_de_passe = serializers.CharField(write_only=True, validators=[validate_password])
+
+    def validate(self, attrs):
+        try:
+            utilisateur = User.objects.get(username=attrs['username'])
+        except User.DoesNotExist:
+            raise serializers.ValidationError('Code invalide ou expiré.')
+
+        code = (
+            utilisateur.codes_reinitialisation.filter(utilise=False).order_by('-cree_le').first()
+        )
+        if code is None or not code.est_valide(attrs['code']):
+            raise serializers.ValidationError('Code invalide ou expiré.')
+
+        attrs['utilisateur'] = utilisateur
+        attrs['code_instance'] = code
+        return attrs
+
+    def save(self):
         utilisateur = self.validated_data['utilisateur']
+        code = self.validated_data['code_instance']
+
         utilisateur.set_password(self.validated_data['nouveau_mot_de_passe'])
         utilisateur.save(update_fields=['password'])
+
+        code.utilise = True
+        code.save(update_fields=['utilise'])
+
+        revoquer_tous_les_jetons(utilisateur)
         return utilisateur

@@ -27,18 +27,26 @@ load_dotenv(BASE_DIR / '.env')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    'SECRET_KEY', 'django-insecure-re$-7t%8$x7t9loalzk2(eoj2nt8tq59sp%wr77qb=91rimosm'
-)
-
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-# En développement/test, l'app mobile doit pouvoir joindre l'API depuis un
-# émulateur ou un appareil physique quelle que soit l'IP : à restreindre
-# pour un vrai déploiement en production (ALLOWED_HOSTS=exemple.com,10.0.0.5).
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+# SECURITY WARNING: keep the secret key used in production secret!
+# La valeur de secours n'existe que pour le confort en développement
+# (DEBUG=True sans .env) ; en production (DEBUG=False), la variable
+# d'environnement est obligatoire — on échoue au démarrage plutôt que de
+# tourner avec un secret connu (présent dans l'historique Git).
+if DEBUG:
+    SECRET_KEY = os.environ.get(
+        'SECRET_KEY', 'django-insecure-re$-7t%8$x7t9loalzk2(eoj2nt8tq59sp%wr77qb=91rimosm'
+    )
+else:
+    SECRET_KEY = os.environ['SECRET_KEY']
+
+# En développement (DEBUG=True), l'app mobile doit pouvoir joindre l'API
+# depuis un émulateur ou un appareil physique quelle que soit l'IP. En
+# production, la liste doit être explicitement fournie via l'environnement
+# (ALLOWED_HOSTS=exemple.com,10.0.0.5) : pas de "*" par défaut.
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',') if DEBUG else os.environ['ALLOWED_HOSTS'].split(',')
 
 
 # Application definition
@@ -55,6 +63,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
     'authentication',
     'service',
@@ -161,18 +170,52 @@ REST_FRAMEWORK = {
     ),
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 10,
+    # Limite de débit : les routes AllowAny (login, inscription, mot de
+    # passe oublié) sont les seules qu'un attaquant non authentifié peut
+    # marteler ; des scopes dédiés et plus stricts leur sont appliqués via
+    # `throttle_classes` (voir authentication/throttling.py).
+    'DEFAULT_THROTTLE_CLASSES': (
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ),
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '30/hour',
+        'user': '1000/hour',
+        'login': '5/minute',
+        'mot_de_passe_oublie': '3/hour',
+    },
 }
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
-    'ROTATE_REFRESH_TOKENS': False,
+    # Un refresh token change à chaque rafraîchissement et l'ancien est
+    # blacklisté : un jeton volé rejoué après le refresh suivant du
+    # légitime propriétaire est immédiatement invalide (voir
+    # rest_framework_simplejwt.token_blacklist dans INSTALLED_APPS).
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
 }
 
 # L'app mobile est un client natif (pas de navigateur) : CORS ne la
 # concerne pas directement, mais ceci facilite les tests depuis un
-# navigateur/Postman en développement. À restreindre en production.
-CORS_ALLOW_ALL_ORIGINS = True
+# navigateur/Postman en développement (DEBUG=True). En production, fournir
+# une liste explicite via CORS_ALLOWED_ORIGINS (ex : https://mon-site.com).
+CORS_ALLOW_ALL_ORIGINS = DEBUG
+CORS_ALLOWED_ORIGINS = [
+    origine for origine in os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',') if origine
+]
+
+# En-têtes de sécurité HTTPS/HSTS, actifs uniquement quand DEBUG=False
+# (un vrai déploiement) : inutiles voire gênants en local où l'API tourne
+# encore en HTTP sur le réseau Wi-Fi (voir mobile/README.md).
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
 
 # Thème de l'admin Django (interface utilisée pour gérer les services,
 # consulter les demandes, etc.).
