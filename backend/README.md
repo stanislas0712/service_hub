@@ -13,8 +13,11 @@ statut).
 - [Base de données PostgreSQL](#base-de-données-postgresql)
 - [Migrations](#migrations)
 - [Lancement du serveur](#lancement-du-serveur)
+- [Comptes de démonstration](#comptes-de-démonstration)
 - [Créer un compte administrateur](#créer-un-compte-administrateur)
+- [Modèle de données](#modèle-de-données)
 - [Référence de l'API](#référence-de-lapi)
+- [Tests](#tests)
 - [Choix techniques](#choix-techniques)
 
 ## Architecture
@@ -47,23 +50,29 @@ venv\Scripts\activate
 source venv/bin/activate
 
 pip install -r requirements.txt
+cp .env.example .env   # puis éditer .env avec vos propres valeurs
 ```
+
+`.env` n'est pas versionné (voir `.gitignore`) : c'est là que vivent le
+`SECRET_KEY`, le mode `DEBUG` et les identifiants de la base de données.
+`config/settings.py` charge ce fichier automatiquement via `python-dotenv`
+et retombe sur des valeurs de secours si `.env` est absent, pour que le
+projet démarre "out of the box" en local.
 
 ## Base de données PostgreSQL
 
 Le projet utilise PostgreSQL (voir `config/settings.py`, section
-`DATABASES`). Par défaut :
+`DATABASES`, et `.env.example` pour la liste des variables). Valeurs par
+défaut si aucune variable d'environnement n'est définie :
 
 | Paramètre  | Valeur par défaut |
 |------------|--------------------|
 | Nom de la base | `servicehub`   |
 | Utilisateur    | `admin`        |
-| Mot de passe   | `Stanislas@07` |
 | Hôte / Port    | `localhost` / `5432` |
 
-Ces valeurs peuvent être surchargées par variables d'environnement
-(`DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`) sans toucher au
-code — utile pour un déploiement où les identifiants diffèrent.
+Le mot de passe n'a **pas** de valeur de secours réelle par défaut :
+définissez `DB_PASSWORD` dans votre `.env` (voir `.env.example`).
 
 Si la base n'existe pas encore, la créer avec un rôle disposant du droit
 `CREATEDB` (ou en tant que superutilisateur `postgres`) :
@@ -97,6 +106,20 @@ l'API depuis un émulateur Android (`http://10.0.2.2:8000/api`) ou depuis un
 téléphone physique sur le même réseau Wi-Fi
 (`http://<IP-de-la-machine>:8000/api`).
 
+## Comptes de démonstration
+
+```bash
+python manage.py seed_demo
+```
+
+Crée (de façon idempotente) un compte client, un compte prestataire et un
+petit catalogue de services :
+
+| Rôle | Nom d'utilisateur | Mot de passe |
+|---|---|---|
+| Client | `client_demo` | `Demo1234!` |
+| Prestataire | `prestataire_demo` | `Demo1234!` |
+
 ## Créer un compte administrateur
 
 Pour accéder à `/admin/` (utile pour créer des services depuis
@@ -105,6 +128,35 @@ l'interface plutôt qu'en ligne de commande) :
 ```bash
 python manage.py createsuperuser
 ```
+
+## Modèle de données
+
+```text
+User (authentication.User, étend AbstractUser Django)
+  - username, password (hash Django), telephone, role (client|prestataire)
+
+Service (service.Service)
+  - nom, description, prix_indicatif
+
+Demande (request.Demande)
+  - client        → FK User (CASCADE)          [1 User -- N Demande créées]
+  - prestataire   → FK User (SET_NULL, nullable) [1 User -- N Demande prises en charge]
+  - service       → FK Service (PROTECT)        [1 Service -- N Demande]
+  - description, adresse
+  - statut        (nouvelle|en_cours|terminee|annulee)
+  - date_creation (auto)
+
+Paiement (paiement.Paiement)
+  - demande → OneToOne Demande (CASCADE)        [1 Demande -- 0..1 Paiement]
+  - montant, date_paiement (auto)
+```
+
+Relations en résumé : un `User` avec le rôle `client` possède plusieurs
+`Demande` (`client_id`) ; un `User` avec le rôle `prestataire` peut être
+assigné à plusieurs `Demande` (`prestataire_id`, nul tant qu'aucun
+prestataire n'a pris en charge la demande) ; chaque `Demande` référence
+un `Service` ; un `Paiement` est lié à au plus une `Demande` (simulation,
+créé uniquement quand `statut == terminee`).
 
 ## Référence de l'API
 
@@ -155,6 +207,27 @@ Il n'existe pas d'endpoint dédié pour "assigner" un prestataire : c'est le
 premier prestataire qui fait passer une demande à `en_cours` qui en
 devient responsable. C'est le choix le plus simple compatible avec le
 contrat d'API fourni (pas d'endpoint d'assignation prévu).
+
+## Tests
+
+```bash
+python manage.py test
+```
+
+12 tests (`OK` attendu), couvrant les parties critiques :
+
+- `authentication/tests.py` : inscription (rôle + téléphone persistés,
+  mot de passe jamais renvoyé), connexion (jetons `access`/`refresh`),
+  `/auth/me/` protégé par authentification.
+- `service/tests.py` : seul un prestataire peut créer un service (403
+  pour un client), catalogue protégé par authentification.
+- `request/tests.py` : création d'une demande réservée au client,
+  filtrage de la liste selon le rôle (un client ne voit que les
+  siennes, un prestataire voit les nouvelles + les siennes), attribution
+  automatique du prestataire à la prise en charge, un autre prestataire
+  ne peut pas s'approprier une demande déjà prise, un client ne peut
+  annuler que tant que le statut est `nouvelle`, le paiement exige le
+  statut `terminee` et la propriété de la demande.
 
 ## Choix techniques
 

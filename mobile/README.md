@@ -12,6 +12,7 @@ services) et **prestataire** (réalise les services).
 - [Lancement en debug](#lancement-en-debug)
 - [Build de l'APK (release)](#build-de-lapk-release)
 - [Générer un APK signé](#générer-un-apk-signé)
+- [Comptes de démonstration](#comptes-de-démonstration)
 - [Tests](#tests)
 - [Captures d'écran](#captures-décran)
 - [Choix techniques](#choix-techniques)
@@ -81,11 +82,11 @@ pour un backend Django lancé en local avec `runserver`).
 
 ### 2. Depuis l'application, via l'écran **Paramètres**
 
-Une fois connecté, l'onglet **Paramètres** permet de saisir une nouvelle URL
-d'API à chaud (bouton "Enregistrer") ou de revenir à la valeur par défaut
-(bouton "Réinitialiser"). Cette valeur est persistée sur l'appareil
-(`shared_preferences`) et relue à chaque redémarrage de l'app — voir
-`lib/config/app_config.dart`.
+Une fois connecté, l'onglet **Paramètres** → section repliable **Avancé**
+permet de saisir une nouvelle URL d'API à chaud (bouton "Enregistrer") ou de
+revenir à la valeur par défaut (bouton "Réinitialiser"). Cette valeur est
+persistée sur l'appareil (`shared_preferences`) et relue à chaque
+redémarrage de l'app — voir `lib/config/app_config.dart`.
 
 Ceci ne concerne que l'URL (donnée non sensible). Les jetons JWT, eux,
 passent uniquement par le stockage sécurisé (voir plus bas).
@@ -200,6 +201,16 @@ Vérifier la signature (optionnel) :
 ```bash
 apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk
 ```
+
+## Comptes de démonstration
+
+Créés côté backend via `python manage.py seed_demo` (voir
+[`backend/README.md`](../backend/README.md#comptes-de-démonstration)) :
+
+| Rôle         | Nom d'utilisateur    | Mot de passe   |
+|--------------|----------------------|----------------|
+| Client       | `client_demo`        | `Demo1234!`    |
+| Prestataire  | `prestataire_demo`   | `Demo1234!`    |
 
 ## Tests
 
