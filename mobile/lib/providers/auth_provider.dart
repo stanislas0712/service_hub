@@ -39,7 +39,10 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> connecter({required String username, required String password}) async {
+  Future<bool> connecter({
+    required String username,
+    required String password,
+  }) async {
     chargement = true;
     erreur = null;
     notifyListeners();
@@ -67,7 +70,12 @@ class AuthProvider extends ChangeNotifier {
     erreur = null;
     notifyListeners();
     try {
-      await authService.register(username: username, telephone: telephone, password: password, role: role);
+      await authService.register(
+        username: username,
+        telephone: telephone,
+        password: password,
+        role: role,
+      );
       return true;
     } on ApiException catch (e) {
       erreur = e.message;
@@ -78,12 +86,18 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> modifierProfil({required String username, required String telephone}) async {
+  Future<bool> modifierProfil({
+    required String username,
+    required String telephone,
+  }) async {
     chargement = true;
     erreur = null;
     notifyListeners();
     try {
-      utilisateur = await authService.updateProfile(username: username, telephone: telephone);
+      utilisateur = await authService.updateProfile(
+        username: username,
+        telephone: telephone,
+      );
       return true;
     } on ApiException catch (e) {
       erreur = e.message;
@@ -94,12 +108,18 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> changerMotDePasse({required String ancien, required String nouveau}) async {
+  Future<bool> changerMotDePasse({
+    required String ancien,
+    required String nouveau,
+  }) async {
     chargement = true;
     erreur = null;
     notifyListeners();
     try {
-      await authService.changePassword(ancienMotDePasse: ancien, nouveauMotDePasse: nouveau);
+      await authService.changePassword(
+        ancienMotDePasse: ancien,
+        nouveauMotDePasse: nouveau,
+      );
       return true;
     } on ApiException catch (e) {
       erreur = e.message;

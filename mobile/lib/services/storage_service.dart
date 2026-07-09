@@ -16,7 +16,10 @@ class StorageService {
   );
 
   /// Enregistre les deux jetons obtenus après un login réussi.
-  Future<void> saveTokens({required String access, required String refresh}) async {
+  Future<void> saveTokens({
+    required String access,
+    required String refresh,
+  }) async {
     await _storage.write(key: _cleAccess, value: access);
     await _storage.write(key: _cleRefresh, value: refresh);
   }

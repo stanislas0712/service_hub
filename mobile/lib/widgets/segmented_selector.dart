@@ -14,7 +14,12 @@ class SegmentedSelector<T> extends StatelessWidget {
   final T valeur;
   final ValueChanged<T> onChanged;
 
-  const SegmentedSelector({super.key, required this.options, required this.valeur, required this.onChanged});
+  const SegmentedSelector({
+    super.key,
+    required this.options,
+    required this.valeur,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +38,9 @@ class SegmentedSelector<T> extends StatelessWidget {
                 onTap: () => onChanged(option.value),
                 child: Container(
                   height: 40,
-                  color: option.value == valeur ? scheme.secondaryContainer : Colors.transparent,
+                  color: option.value == valeur
+                      ? scheme.secondaryContainer
+                      : Colors.transparent,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -41,7 +48,9 @@ class SegmentedSelector<T> extends StatelessWidget {
                         Icon(
                           option.icon,
                           size: 18,
-                          color: option.value == valeur ? scheme.onSecondaryContainer : scheme.onSurface,
+                          color: option.value == valeur
+                              ? scheme.onSecondaryContainer
+                              : scheme.onSurface,
                         ),
                         const SizedBox(width: 6),
                       ],
@@ -50,7 +59,9 @@ class SegmentedSelector<T> extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: option.value == valeur ? scheme.onSecondaryContainer : scheme.onSurface,
+                          color: option.value == valeur
+                              ? scheme.onSecondaryContainer
+                              : scheme.onSurface,
                         ),
                       ),
                     ],

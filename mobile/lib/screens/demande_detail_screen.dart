@@ -46,7 +46,9 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
       _erreur = null;
     });
     try {
-      final demande = await context.read<DemandesApi>().fetchDemande(widget.demandeId);
+      final demande = await context.read<DemandesApi>().fetchDemande(
+        widget.demandeId,
+      );
       if (mounted) setState(() => _demande = demande);
     } on ApiException catch (e) {
       if (mounted) setState(() => _erreur = e.message);
@@ -75,7 +77,9 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: danger ? scheme.errorContainer : scheme.primaryContainer,
+                  color: danger
+                      ? scheme.errorContainer
+                      : scheme.primaryContainer,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -84,12 +88,23 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(titre, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+              Text(
+                titre,
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 8),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant, height: 1.4),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: scheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 24),
               Row(
@@ -103,7 +118,12 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: FilledButton(
-                      style: danger ? FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError) : null,
+                      style: danger
+                          ? FilledButton.styleFrom(
+                              backgroundColor: scheme.error,
+                              foregroundColor: scheme.onError,
+                            )
+                          : null,
                       onPressed: () => Navigator.of(context).pop(true),
                       child: Text(s.confirm),
                     ),
@@ -123,17 +143,28 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
     required String titreConfirmation,
     required String messageConfirmation,
   }) async {
-    final confirme = await _demanderConfirmation(titre: titreConfirmation, message: messageConfirmation, danger: false);
+    final confirme = await _demanderConfirmation(
+      titre: titreConfirmation,
+      message: messageConfirmation,
+      danger: false,
+    );
     if (!confirme || !mounted) return;
 
     setState(() => _actionEnCours = true);
     try {
-      final demandeMaj = await context.read<DemandesApi>().changerStatut(widget.demandeId, nouveauStatut);
+      final demandeMaj = await context.read<DemandesApi>().changerStatut(
+        widget.demandeId,
+        nouveauStatut,
+      );
       if (!mounted) return;
       setState(() => _demande = demandeMaj);
       context.read<DemandesProvider>().remplacer(demandeMaj);
     } on ApiException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
     } finally {
       if (mounted) setState(() => _actionEnCours = false);
     }
@@ -150,12 +181,19 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
 
     setState(() => _actionEnCours = true);
     try {
-      final demandeMaj = await context.read<DemandesApi>().changerStatut(widget.demandeId, DemandeStatut.annulee);
+      final demandeMaj = await context.read<DemandesApi>().changerStatut(
+        widget.demandeId,
+        DemandeStatut.annulee,
+      );
       if (!mounted) return;
       setState(() => _demande = demandeMaj);
       context.read<DemandesProvider>().remplacer(demandeMaj);
     } on ApiException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
     } finally {
       if (mounted) setState(() => _actionEnCours = false);
     }
@@ -163,18 +201,28 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
 
   Future<void> _payer() async {
     final s = context.read<LocaleProvider>().s;
-    final confirme = await _demanderConfirmation(titre: s.payDialogTitle, message: s.payDialogBody, danger: false);
+    final confirme = await _demanderConfirmation(
+      titre: s.payDialogTitle,
+      message: s.payDialogBody,
+      danger: false,
+    );
     if (!confirme || !mounted) return;
 
     setState(() => _actionEnCours = true);
     try {
       await context.read<DemandesApi>().payer(widget.demandeId);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.paySuccess)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(s.paySuccess)));
       }
       await _charger();
     } on ApiException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
     } finally {
       if (mounted) setState(() => _actionEnCours = false);
     }
@@ -185,13 +233,17 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
     final s = context.watch<LocaleProvider>().s;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_demande == null ? s.requestDetailTitle : '${s.requestDetailTitle} #${_demande!.id}'),
+        title: Text(
+          _demande == null
+              ? s.requestDetailTitle
+              : '${s.requestDetailTitle} #${_demande!.id}',
+        ),
       ),
       body: _chargement
           ? const LoadingView()
           : _erreur != null
-              ? ErrorView(message: _erreur!, onRetry: _charger)
-              : _contenu(context, _demande!),
+          ? ErrorView(message: _erreur!, onRetry: _charger)
+          : _contenu(context, _demande!),
     );
   }
 
@@ -215,15 +267,28 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
                   Container(
                     width: 56,
                     height: 56,
-                    decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
-                    child: Icon(iconForServiceName(nom), color: scheme.onPrimaryContainer, size: 30),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      iconForServiceName(nom),
+                      color: scheme.onPrimaryContainer,
+                      size: 30,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(nom, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                        Text(
+                          nom,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 5),
                         StatusBadge(statut: demande.statut),
                       ],
@@ -241,20 +306,46 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   children: [
-                    _ligneInfo(scheme, Icons.description_outlined, s.detailDescription, demande.description, avecBordure: true),
-                    _ligneInfo(scheme, Icons.place_outlined, s.detailAddress, demande.adresse, avecBordure: true),
+                    _ligneInfo(
+                      scheme,
+                      Icons.description_outlined,
+                      s.detailDescription,
+                      demande.description,
+                      avecBordure: true,
+                    ),
+                    _ligneInfo(
+                      scheme,
+                      Icons.place_outlined,
+                      s.detailAddress,
+                      demande.adresse,
+                      avecBordure: true,
+                    ),
                     if (demande.dateCreation != null)
                       _ligneInfo(
                         scheme,
                         Icons.event_outlined,
                         s.history,
                         formatDate(demande.dateCreation!, fr: fr),
-                        avecBordure: demande.clientUsername != null || demande.prestataireUsername != null,
+                        avecBordure:
+                            demande.clientUsername != null ||
+                            demande.prestataireUsername != null,
                       ),
                     if (estPrestataire && demande.clientUsername != null)
-                      _ligneInfo(scheme, Icons.account_circle_outlined, s.detailClient, demande.clientUsername!, avecBordure: false),
+                      _ligneInfo(
+                        scheme,
+                        Icons.account_circle_outlined,
+                        s.detailClient,
+                        demande.clientUsername!,
+                        avecBordure: false,
+                      ),
                     if (estClient && demande.prestataireUsername != null)
-                      _ligneInfo(scheme, Icons.engineering_outlined, s.detailProvider, demande.prestataireUsername!, avecBordure: false),
+                      _ligneInfo(
+                        scheme,
+                        Icons.engineering_outlined,
+                        s.detailProvider,
+                        demande.prestataireUsername!,
+                        avecBordure: false,
+                      ),
                   ],
                 ),
               ),
@@ -263,7 +354,12 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
                   s.history.toUpperCase(),
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.6, color: scheme.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.6,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -277,11 +373,19 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
     );
   }
 
-  Widget _ligneInfo(ColorScheme scheme, IconData icone, String label, String valeur, {required bool avecBordure}) {
+  Widget _ligneInfo(
+    ColorScheme scheme,
+    IconData icone,
+    String label,
+    String valeur, {
+    required bool avecBordure,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        border: avecBordure ? Border(bottom: BorderSide(color: scheme.outlineVariant)) : null,
+        border: avecBordure
+            ? Border(bottom: BorderSide(color: scheme.outlineVariant))
+            : null,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -294,7 +398,12 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
               children: [
                 Text(
                   label.toUpperCase(),
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.5, color: scheme.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(valeur, style: const TextStyle(fontSize: 14)),
@@ -310,26 +419,91 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
     final s = context.read<LocaleProvider>().s;
     final fr = context.read<LocaleProvider>().locale.name == 'fr';
     final scheme = Theme.of(context).colorScheme;
-    final dateCreation = demande.dateCreation != null ? formatDate(demande.dateCreation!, fr: fr) : '';
+    final dateCreation = demande.dateCreation != null
+        ? formatDate(demande.dateCreation!, fr: fr)
+        : '';
 
-    final fait = (fond: scheme.primary, icone: Icons.check, texte: scheme.onSurface);
-    final enCours = (fond: scheme.primary, icone: Icons.sync, texte: scheme.onSurface);
-    final annule = (fond: scheme.error, icone: Icons.close, texte: scheme.error);
+    final fait = (
+      fond: scheme.primary,
+      icone: Icons.check,
+      texte: scheme.onSurface,
+    );
+    final enCours = (
+      fond: scheme.primary,
+      icone: Icons.sync,
+      texte: scheme.onSurface,
+    );
+    final annule = (
+      fond: scheme.error,
+      icone: Icons.close,
+      texte: scheme.error,
+    );
 
-    final etapes = <({String label, String date, Color fond, IconData icone, Color texte})>[];
+    final etapes =
+        <
+          ({String label, String date, Color fond, IconData icone, Color texte})
+        >[];
     switch (demande.statut) {
       case DemandeStatut.nouvelle:
-        etapes.add((label: s.historyCreated, date: dateCreation, fond: enCours.fond, icone: enCours.icone, texte: enCours.texte));
+        etapes.add((
+          label: s.historyCreated,
+          date: dateCreation,
+          fond: enCours.fond,
+          icone: enCours.icone,
+          texte: enCours.texte,
+        ));
       case DemandeStatut.enCours:
-        etapes.add((label: s.historyCreated, date: dateCreation, fond: fait.fond, icone: fait.icone, texte: fait.texte));
-        etapes.add((label: s.historyInProgress, date: '', fond: enCours.fond, icone: enCours.icone, texte: enCours.texte));
+        etapes.add((
+          label: s.historyCreated,
+          date: dateCreation,
+          fond: fait.fond,
+          icone: fait.icone,
+          texte: fait.texte,
+        ));
+        etapes.add((
+          label: s.historyInProgress,
+          date: '',
+          fond: enCours.fond,
+          icone: enCours.icone,
+          texte: enCours.texte,
+        ));
       case DemandeStatut.terminee:
-        etapes.add((label: s.historyCreated, date: dateCreation, fond: fait.fond, icone: fait.icone, texte: fait.texte));
-        etapes.add((label: s.historyInProgress, date: '', fond: fait.fond, icone: fait.icone, texte: fait.texte));
-        etapes.add((label: s.historyDone, date: '', fond: fait.fond, icone: fait.icone, texte: fait.texte));
+        etapes.add((
+          label: s.historyCreated,
+          date: dateCreation,
+          fond: fait.fond,
+          icone: fait.icone,
+          texte: fait.texte,
+        ));
+        etapes.add((
+          label: s.historyInProgress,
+          date: '',
+          fond: fait.fond,
+          icone: fait.icone,
+          texte: fait.texte,
+        ));
+        etapes.add((
+          label: s.historyDone,
+          date: '',
+          fond: fait.fond,
+          icone: fait.icone,
+          texte: fait.texte,
+        ));
       case DemandeStatut.annulee:
-        etapes.add((label: s.historyCreated, date: dateCreation, fond: fait.fond, icone: fait.icone, texte: fait.texte));
-        etapes.add((label: s.historyCancelled, date: '', fond: annule.fond, icone: annule.icone, texte: annule.texte));
+        etapes.add((
+          label: s.historyCreated,
+          date: dateCreation,
+          fond: fait.fond,
+          icone: fait.icone,
+          texte: fait.texte,
+        ));
+        etapes.add((
+          label: s.historyCancelled,
+          date: '',
+          fond: annule.fond,
+          icone: annule.icone,
+          texte: annule.texte,
+        ));
     }
 
     return List.generate(etapes.length, (i) {
@@ -346,10 +520,16 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
                   Container(
                     width: 26,
                     height: 26,
-                    decoration: BoxDecoration(color: etape.fond, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                      color: etape.fond,
+                      shape: BoxShape.circle,
+                    ),
                     child: Icon(etape.icone, size: 16, color: Colors.white),
                   ),
-                  if (!dernier) Expanded(child: Container(width: 2, color: scheme.outlineVariant)),
+                  if (!dernier)
+                    Expanded(
+                      child: Container(width: 2, color: scheme.outlineVariant),
+                    ),
                 ],
               ),
               const SizedBox(width: 14),
@@ -359,10 +539,23 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(etape.label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: etape.texte)),
+                      Text(
+                        etape.label,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: etape.texte,
+                        ),
+                      ),
                       if (etape.date.isNotEmpty) ...[
                         const SizedBox(height: 1),
-                        Text(etape.date, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                        Text(
+                          etape.date,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                       ],
                     ],
                   ),
@@ -380,19 +573,30 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
     final scheme = Theme.of(context).colorScheme;
 
     if (demande.statut == DemandeStatut.nouvelle) {
-      return [_barreAction(OutlinedButton.icon(
-        onPressed: _actionEnCours ? null : _annuler,
-        style: OutlinedButton.styleFrom(foregroundColor: scheme.error, side: BorderSide(color: scheme.error)),
-        icon: const Icon(Icons.cancel_outlined),
-        label: Text(s.cancelRequest),
-      ))];
+      return [
+        _barreAction(
+          OutlinedButton.icon(
+            onPressed: _actionEnCours ? null : _annuler,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: scheme.error,
+              side: BorderSide(color: scheme.error),
+            ),
+            icon: const Icon(Icons.cancel_outlined),
+            label: Text(s.cancelRequest),
+          ),
+        ),
+      ];
     }
     if (demande.statut == DemandeStatut.terminee) {
-      return [_barreAction(FilledButton.icon(
-        onPressed: _actionEnCours ? null : _payer,
-        icon: const Icon(Icons.payment_outlined),
-        label: Text(s.payNow),
-      ))];
+      return [
+        _barreAction(
+          FilledButton.icon(
+            onPressed: _actionEnCours ? null : _payer,
+            icon: const Icon(Icons.payment_outlined),
+            label: Text(s.payNow),
+          ),
+        ),
+      ];
     }
     return [];
   }
@@ -402,17 +606,24 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
     final suivant = demande.statut.suivant;
     if (suivant == null) return [];
 
-    return [_barreAction(FilledButton.icon(
-      onPressed: _actionEnCours
-          ? null
-          : () => _changerStatut(
-                suivant,
-                titreConfirmation: s.progressDialogTitle,
-                messageConfirmation: s.progressDialogBody(s.statusLabel(demande.statut), s.statusLabel(suivant)),
-              ),
-      icon: const Icon(Icons.arrow_forward),
-      label: Text(s.progressTo(s.statusLabel(suivant))),
-    ))];
+    return [
+      _barreAction(
+        FilledButton.icon(
+          onPressed: _actionEnCours
+              ? null
+              : () => _changerStatut(
+                  suivant,
+                  titreConfirmation: s.progressDialogTitle,
+                  messageConfirmation: s.progressDialogBody(
+                    s.statusLabel(demande.statut),
+                    s.statusLabel(suivant),
+                  ),
+                ),
+          icon: const Icon(Icons.arrow_forward),
+          label: Text(s.progressTo(s.statusLabel(suivant))),
+        ),
+      ),
+    ];
   }
 
   Widget _barreAction(Widget bouton) {
@@ -420,7 +631,11 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
       builder: (context) => Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
         ),
         child: bouton,
       ),

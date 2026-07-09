@@ -19,12 +19,15 @@ class AuthService {
     required String role,
   }) async {
     try {
-      await apiClient.dio.post('/auth/register/', data: {
-        'username': username,
-        'telephone': telephone,
-        'password': password,
-        'role': role,
-      });
+      await apiClient.dio.post(
+        '/auth/register/',
+        data: {
+          'username': username,
+          'telephone': telephone,
+          'password': password,
+          'role': role,
+        },
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
@@ -32,12 +35,15 @@ class AuthService {
 
   /// Se connecte et stocke immédiatement les jetons dans le stockage
   /// sécurisé, avant même que l'appelant n'en fasse quoi que ce soit.
-  Future<void> login({required String username, required String password}) async {
+  Future<void> login({
+    required String username,
+    required String password,
+  }) async {
     try {
-      final reponse = await apiClient.dio.post('/auth/login/', data: {
-        'username': username,
-        'password': password,
-      });
+      final reponse = await apiClient.dio.post(
+        '/auth/login/',
+        data: {'username': username, 'password': password},
+      );
       final access = reponse.data['access'] as String;
       final refresh = reponse.data['refresh'] as String;
       await storage.saveTokens(access: access, refresh: refresh);
@@ -55,24 +61,33 @@ class AuthService {
     }
   }
 
-  Future<AppUser> updateProfile({required String username, required String telephone}) async {
+  Future<AppUser> updateProfile({
+    required String username,
+    required String telephone,
+  }) async {
     try {
-      final reponse = await apiClient.dio.patch('/auth/me/', data: {
-        'username': username,
-        'telephone': telephone,
-      });
+      final reponse = await apiClient.dio.patch(
+        '/auth/me/',
+        data: {'username': username, 'telephone': telephone},
+      );
       return AppUser.fromJson(reponse.data as Map<String, dynamic>);
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
   }
 
-  Future<void> changePassword({required String ancienMotDePasse, required String nouveauMotDePasse}) async {
+  Future<void> changePassword({
+    required String ancienMotDePasse,
+    required String nouveauMotDePasse,
+  }) async {
     try {
-      await apiClient.dio.post('/auth/change-password/', data: {
-        'ancien_mot_de_passe': ancienMotDePasse,
-        'nouveau_mot_de_passe': nouveauMotDePasse,
-      });
+      await apiClient.dio.post(
+        '/auth/change-password/',
+        data: {
+          'ancien_mot_de_passe': ancienMotDePasse,
+          'nouveau_mot_de_passe': nouveauMotDePasse,
+        },
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }

@@ -19,11 +19,7 @@ class ClientHomeScreen extends StatefulWidget {
 class _ClientHomeScreenState extends State<ClientHomeScreen> {
   int _index = 0;
 
-  static const _onglets = [
-    ServicesTab(),
-    MyDemandesTab(),
-    SettingsScreen(),
-  ];
+  static const _onglets = [ServicesTab(), MyDemandesTab(), SettingsScreen()];
 
   @override
   Widget build(BuildContext context) {

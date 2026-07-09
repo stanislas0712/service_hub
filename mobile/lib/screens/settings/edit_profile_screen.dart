@@ -45,7 +45,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (!mounted) return;
 
     if (ok) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.profileUpdated)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(s.profileUpdated)));
       Navigator.of(context).pop();
     }
   }
@@ -67,21 +69,31 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               children: [
                 TextFormField(
                   controller: _usernameCtrl,
-                  decoration: InputDecoration(labelText: s.username, prefixIcon: const Icon(Icons.person_outline)),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
+                  decoration: InputDecoration(
+                    labelText: s.username,
+                    prefixIcon: const Icon(Icons.person_outline),
+                  ),
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _telephoneCtrl,
-                  decoration: InputDecoration(labelText: s.telephone, prefixIcon: const Icon(Icons.phone_outlined)),
+                  decoration: InputDecoration(
+                    labelText: s.telephone,
+                    prefixIcon: const Icon(Icons.phone_outlined),
+                  ),
                   keyboardType: TextInputType.phone,
-                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 if (authProvider.erreur != null) ...[
                   const SizedBox(height: 16),
                   Text(
                     authProvider.erreur!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -92,7 +104,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       ? const SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : Text(s.save),
                 ),

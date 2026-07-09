@@ -30,12 +30,19 @@ class StatusBadge extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(color: couleurs.pastille, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: couleurs.pastille,
+              shape: BoxShape.circle,
+            ),
           ),
           const SizedBox(width: 5),
           Text(
             libelle,
-            style: TextStyle(color: couleurs.texte, fontWeight: FontWeight.w600, fontSize: 11),
+            style: TextStyle(
+              color: couleurs.texte,
+              fontWeight: FontWeight.w600,
+              fontSize: 11,
+            ),
           ),
         ],
       ),

@@ -56,7 +56,10 @@ class _ServiceHubAppState extends State<ServiceHubApp> {
     _authService = AuthService(apiClient: _apiClient, storage: _storageService);
     _servicesApi = ServicesApi(_apiClient);
     _demandesApi = DemandesApi(_apiClient);
-    _authProvider = AuthProvider(authService: _authService, storage: _storageService);
+    _authProvider = AuthProvider(
+      authService: _authService,
+      storage: _storageService,
+    );
     _themeProvider = ThemeProvider();
     _themeProvider.charger();
     _localeProvider = LocaleProvider();
@@ -110,10 +113,14 @@ class _ServiceHubAppState extends State<ServiceHubApp> {
         return MaterialPageRoute(builder: (_) => const PrestataireHomeScreen());
       case AppRoutes.createDemande:
         final service = settings.arguments as ServiceModel;
-        return MaterialPageRoute(builder: (_) => CreateDemandeScreen(service: service));
+        return MaterialPageRoute(
+          builder: (_) => CreateDemandeScreen(service: service),
+        );
       case AppRoutes.demandeDetail:
         final id = settings.arguments as int;
-        return MaterialPageRoute(builder: (_) => DemandeDetailScreen(demandeId: id));
+        return MaterialPageRoute(
+          builder: (_) => DemandeDetailScreen(demandeId: id),
+        );
       default:
         return MaterialPageRoute(builder: (_) => const LoginScreen());
     }

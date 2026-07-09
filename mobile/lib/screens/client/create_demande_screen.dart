@@ -44,14 +44,16 @@ class _CreateDemandeScreenState extends State<CreateDemandeScreen> {
     });
     try {
       await context.read<DemandesApi>().creerDemande(
-            serviceId: widget.service.id,
-            description: _descriptionCtrl.text.trim(),
-            adresse: _adresseCtrl.text.trim(),
-          );
+        serviceId: widget.service.id,
+        description: _descriptionCtrl.text.trim(),
+        adresse: _adresseCtrl.text.trim(),
+      );
       if (!mounted) return;
       // La liste "Mes demandes" doit refléter la nouvelle demande au retour.
       unawaited(context.read<DemandesProvider>().rafraichir());
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.requestSentSuccess)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(s.requestSentSuccess)));
       Navigator.of(context).pop();
     } on ApiException catch (e) {
       setState(() => _erreur = e.message);
@@ -83,7 +85,10 @@ class _CreateDemandeScreenState extends State<CreateDemandeScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(iconForServiceName(widget.service.nom), color: scheme.onPrimaryContainer),
+                      Icon(
+                        iconForServiceName(widget.service.nom),
+                        color: scheme.onPrimaryContainer,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -91,16 +96,25 @@ class _CreateDemandeScreenState extends State<CreateDemandeScreen> {
                           children: [
                             Text(
                               widget.service.nom,
-                              style: TextStyle(fontWeight: FontWeight.bold, color: scheme.onPrimaryContainer),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: scheme.onPrimaryContainer,
+                              ),
                             ),
                             Text(
                               widget.service.description,
-                              style: TextStyle(fontSize: 12, color: scheme.onPrimaryContainer),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: scheme.onPrimaryContainer,
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      Text('${widget.service.prixIndicatif} €', style: TextStyle(color: scheme.onPrimaryContainer)),
+                      Text(
+                        '${widget.service.prixIndicatif} €',
+                        style: TextStyle(color: scheme.onPrimaryContainer),
+                      ),
                     ],
                   ),
                 ),
@@ -113,27 +127,46 @@ class _CreateDemandeScreenState extends State<CreateDemandeScreen> {
                     prefixIcon: const Icon(Icons.description_outlined),
                   ),
                   maxLines: 3,
-                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _adresseCtrl,
-                  decoration: InputDecoration(labelText: s.address, prefixIcon: const Icon(Icons.location_on_outlined)),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
+                  decoration: InputDecoration(
+                    labelText: s.address,
+                    prefixIcon: const Icon(Icons.location_on_outlined),
+                  ),
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: scheme.onSurfaceVariant),
+                    Icon(
+                      Icons.info_outline,
+                      size: 16,
+                      color: scheme.onSurfaceVariant,
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
-                      child: Text(s.createRequestHelper, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                      child: Text(
+                        s.createRequestHelper,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   ],
                 ),
                 if (_erreur != null) ...[
                   const SizedBox(height: 16),
-                  Text(_erreur!, style: TextStyle(color: scheme.error), textAlign: TextAlign.center),
+                  Text(
+                    _erreur!,
+                    style: TextStyle(color: scheme.error),
+                    textAlign: TextAlign.center,
+                  ),
                 ],
                 const SizedBox(height: 24),
                 FilledButton(
@@ -142,7 +175,10 @@ class _CreateDemandeScreenState extends State<CreateDemandeScreen> {
                       ? SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: scheme.onPrimary),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: scheme.onPrimary,
+                          ),
                         )
                       : Text(s.createRequestSubmit),
                 ),

@@ -38,7 +38,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     if (!mounted) return;
 
     if (ok) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.passwordUpdated)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(s.passwordUpdated)));
       Navigator.of(context).pop();
     }
   }
@@ -61,14 +63,21 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 TextFormField(
                   controller: _ancienCtrl,
                   obscureText: true,
-                  decoration: InputDecoration(labelText: s.currentPassword, prefixIcon: const Icon(Icons.lock_outline)),
-                  validator: (v) => (v == null || v.isEmpty) ? s.requiredField : null,
+                  decoration: InputDecoration(
+                    labelText: s.currentPassword,
+                    prefixIcon: const Icon(Icons.lock_outline),
+                  ),
+                  validator: (v) =>
+                      (v == null || v.isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _nouveauCtrl,
                   obscureText: true,
-                  decoration: InputDecoration(labelText: s.newPassword, prefixIcon: const Icon(Icons.lock_reset_outlined)),
+                  decoration: InputDecoration(
+                    labelText: s.newPassword,
+                    prefixIcon: const Icon(Icons.lock_reset_outlined),
+                  ),
                   validator: (v) {
                     if (v == null || v.isEmpty) return s.requiredField;
                     if (v.length < 8) return s.passwordMinLength;
@@ -79,7 +88,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 TextFormField(
                   controller: _confirmationCtrl,
                   obscureText: true,
-                  decoration: InputDecoration(labelText: s.confirmNewPassword, prefixIcon: const Icon(Icons.lock_reset_outlined)),
+                  decoration: InputDecoration(
+                    labelText: s.confirmNewPassword,
+                    prefixIcon: const Icon(Icons.lock_reset_outlined),
+                  ),
                   validator: (v) {
                     if (v == null || v.isEmpty) return s.requiredField;
                     if (v != _nouveauCtrl.text) return s.passwordsDontMatch;
@@ -90,7 +102,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   const SizedBox(height: 16),
                   Text(
                     authProvider.erreur!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -101,7 +115,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       ? const SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : Text(s.save),
                 ),

@@ -16,7 +16,10 @@ class DemandesApi {
   /// les deux rôles.
   Future<PaginatedResponse<Demande>> fetchDemandes({int page = 1}) async {
     try {
-      final reponse = await apiClient.dio.get('/demandes/', queryParameters: {'page': page});
+      final reponse = await apiClient.dio.get(
+        '/demandes/',
+        queryParameters: {'page': page},
+      );
       return PaginatedResponse.fromJson(reponse.data, Demande.fromJson);
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
@@ -38,11 +41,14 @@ class DemandesApi {
     required String adresse,
   }) async {
     try {
-      final reponse = await apiClient.dio.post('/demandes/', data: {
-        'service': serviceId,
-        'description': description,
-        'adresse': adresse,
-      });
+      final reponse = await apiClient.dio.post(
+        '/demandes/',
+        data: {
+          'service': serviceId,
+          'description': description,
+          'adresse': adresse,
+        },
+      );
       return Demande.fromJson(reponse.data as Map<String, dynamic>);
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
@@ -51,9 +57,10 @@ class DemandesApi {
 
   Future<Demande> changerStatut(int id, DemandeStatut nouveauStatut) async {
     try {
-      final reponse = await apiClient.dio.patch('/demandes/$id/statut/', data: {
-        'statut': nouveauStatut.valeurApi,
-      });
+      final reponse = await apiClient.dio.patch(
+        '/demandes/$id/statut/',
+        data: {'statut': nouveauStatut.valeurApi},
+      );
       return Demande.fromJson(reponse.data as Map<String, dynamic>);
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);

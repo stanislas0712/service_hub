@@ -14,7 +14,9 @@ class ApiException implements Exception {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return ApiException('Le serveur met trop de temps à répondre. Réessayez.');
+        return ApiException(
+          'Le serveur met trop de temps à répondre. Réessayez.',
+        );
       case DioExceptionType.connectionError:
         return ApiException(
           "Impossible de joindre le serveur. Vérifiez l'URL de l'API (Paramètres) et votre connexion.",
@@ -50,9 +52,13 @@ class ApiException implements Exception {
     }
 
     if (statut == 401) return 'Identifiants invalides ou session expirée.';
-    if (statut == 403) return "Vous n'avez pas les droits pour effectuer cette action.";
+    if (statut == 403) {
+      return "Vous n'avez pas les droits pour effectuer cette action.";
+    }
     if (statut == 404) return 'Ressource introuvable.';
-    if (statut != null && statut >= 500) return 'Erreur serveur, réessayez plus tard.';
+    if (statut != null && statut >= 500) {
+      return 'Erreur serveur, réessayez plus tard.';
+    }
     return 'Une erreur est survenue (code $statut).';
   }
 }

@@ -23,7 +23,9 @@ class _MyDemandesTabState extends State<MyDemandesTab> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => context.read<DemandesProvider>().charger());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<DemandesProvider>().charger(),
+    );
   }
 
   @override
@@ -36,12 +38,22 @@ class _MyDemandesTabState extends State<MyDemandesTab> {
     return Scaffold(
       appBar: AppBar(
         title: Text(s.myRequests),
-        actions: [IconButton(onPressed: provider.rafraichir, icon: const Icon(Icons.refresh))],
+        actions: [
+          IconButton(
+            onPressed: provider.rafraichir,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
       ),
       body: RefreshableState(
-        enChargement: provider.etat == ChargementEtat.initial || provider.etat == ChargementEtat.chargement,
-        erreur: provider.etat == ChargementEtat.erreur ? provider.messageErreur : null,
-        estVide: provider.etat == ChargementEtat.succes && provider.demandes.isEmpty,
+        enChargement:
+            provider.etat == ChargementEtat.initial ||
+            provider.etat == ChargementEtat.chargement,
+        erreur: provider.etat == ChargementEtat.erreur
+            ? provider.messageErreur
+            : null,
+        estVide:
+            provider.etat == ChargementEtat.succes && provider.demandes.isEmpty,
         messageVide: s.noRequestClient,
         iconeVide: Icons.list_alt_outlined,
         onRefresh: provider.rafraichir,
@@ -59,7 +71,9 @@ class _MyDemandesTabState extends State<MyDemandesTab> {
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => Navigator.of(context).pushNamed(AppRoutes.demandeDetail, arguments: demande.id),
+                onTap: () => Navigator.of(
+                  context,
+                ).pushNamed(AppRoutes.demandeDetail, arguments: demande.id),
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -72,8 +86,15 @@ class _MyDemandesTabState extends State<MyDemandesTab> {
                       Container(
                         width: 44,
                         height: 44,
-                        decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
-                        child: Icon(iconForServiceName(nom), color: scheme.onPrimaryContainer, size: 24),
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          iconForServiceName(nom),
+                          color: scheme.onPrimaryContainer,
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -85,7 +106,10 @@ class _MyDemandesTabState extends State<MyDemandesTab> {
                                 Expanded(
                                   child: Text(
                                     nom,
-                                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -97,12 +121,19 @@ class _MyDemandesTabState extends State<MyDemandesTab> {
                             const SizedBox(height: 4),
                             Row(
                               children: [
-                                Icon(Icons.place, size: 15, color: scheme.onSurfaceVariant),
+                                Icon(
+                                  Icons.place,
+                                  size: 15,
+                                  color: scheme.onSurfaceVariant,
+                                ),
                                 const SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
                                     demande.adresse,
-                                    style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: scheme.onSurfaceVariant,
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -113,7 +144,12 @@ class _MyDemandesTabState extends State<MyDemandesTab> {
                               const SizedBox(height: 4),
                               Text(
                                 relativeTime(demande.dateCreation!, fr: fr),
-                                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant.withValues(alpha: 0.8)),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: scheme.onSurfaceVariant.withValues(
+                                    alpha: 0.8,
+                                  ),
+                                ),
                               ),
                             ],
                           ],

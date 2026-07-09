@@ -99,10 +99,14 @@ class Demande {
       description: json['description'] as String? ?? '',
       adresse: json['adresse'] as String? ?? '',
       statut: DemandeStatutX.fromApi(json['statut'] as String?),
-      clientUsername: json['client_username'] as String? ??
+      clientUsername:
+          json['client_username'] as String? ??
           (champClient is Map ? champClient['username'] as String? : null),
-      prestataireUsername: json['prestataire_username'] as String? ??
-          (champPrestataire is Map ? champPrestataire['username'] as String? : null),
+      prestataireUsername:
+          json['prestataire_username'] as String? ??
+          (champPrestataire is Map
+              ? champPrestataire['username'] as String?
+              : null),
       dateCreation: _parserDate(json['date_creation'] ?? json['created_at']),
     );
   }

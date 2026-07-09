@@ -26,58 +26,66 @@ class ApiClient {
   late final Dio dio;
 
   ApiClient({required this.config, required this.storage}) {
-    dio = Dio(BaseOptions(
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 10),
-      sendTimeout: const Duration(seconds: 10),
-    ));
+    dio = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 10),
+        sendTimeout: const Duration(seconds: 10),
+      ),
+    );
 
-    dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        // L'URL de base peut changer à tout moment depuis l'écran
-        // Paramètres : on la relit à chaque requête plutôt que de la
-        // figer une seule fois à la création du client.
-        options.baseUrl = config.apiUrl;
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          // L'URL de base peut changer à tout moment depuis l'écran
+          // Paramètres : on la relit à chaque requête plutôt que de la
+          // figer une seule fois à la création du client.
+          options.baseUrl = config.apiUrl;
 
-        if (!_estRoutePubliqueAuth(options.path)) {
-          final token = await storage.getAccessToken();
-          if (token != null) {
-            options.headers['Authorization'] = 'Bearer $token';
-          }
-        }
-        handler.next(options);
-      },
-      onError: (error, handler) async {
-        final estNonAutorise = error.response?.statusCode == 401;
-        final dejaRejouee = error.requestOptions.extra['dejaRejouee'] == true;
-        final routePublique = _estRoutePubliqueAuth(error.requestOptions.path);
-
-        if (estNonAutorise && !routePublique && !dejaRejouee) {
-          final rafraichi = await _tenterRafraichissement();
-          if (rafraichi) {
-            try {
-              final reponse = await _rejouerRequete(error.requestOptions);
-              return handler.resolve(reponse);
-            } catch (_) {
-              // Le rejeu échoue malgré le rafraîchissement : l'erreur
-              // d'origine remonte normalement à l'appelant.
+          if (!_estRoutePubliqueAuth(options.path)) {
+            final token = await storage.getAccessToken();
+            if (token != null) {
+              options.headers['Authorization'] = 'Bearer $token';
             }
-          } else {
-            // Le refresh token est invalide/expiré : on ferme la session.
-            await storage.clearTokens();
-            onSessionExpired?.call();
           }
-        }
-        handler.next(error);
-      },
-    ));
+          handler.next(options);
+        },
+        onError: (error, handler) async {
+          final estNonAutorise = error.response?.statusCode == 401;
+          final dejaRejouee = error.requestOptions.extra['dejaRejouee'] == true;
+          final routePublique = _estRoutePubliqueAuth(
+            error.requestOptions.path,
+          );
+
+          if (estNonAutorise && !routePublique && !dejaRejouee) {
+            final rafraichi = await _tenterRafraichissement();
+            if (rafraichi) {
+              try {
+                final reponse = await _rejouerRequete(error.requestOptions);
+                return handler.resolve(reponse);
+              } catch (_) {
+                // Le rejeu échoue malgré le rafraîchissement : l'erreur
+                // d'origine remonte normalement à l'appelant.
+              }
+            } else {
+              // Le refresh token est invalide/expiré : on ferme la session.
+              await storage.clearTokens();
+              onSessionExpired?.call();
+            }
+          }
+          handler.next(error);
+        },
+      ),
+    );
 
     // En debug uniquement : affiche chaque requête/réponse/erreur dans la
     // console (utile via `flutter run` pour diagnostiquer un problème
     // réseau — ex. "impossible de joindre le serveur" — quand l'erreur
     // affichée à l'écran ne suffit pas à comprendre la cause exacte).
     if (kDebugMode) {
-      dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true, error: true));
+      dio.interceptors.add(
+        LogInterceptor(requestBody: true, responseBody: true, error: true),
+      );
     }
   }
 
@@ -89,7 +97,9 @@ class ApiClient {
         path.contains('/auth/refresh');
   }
 
-  Future<Response<dynamic>> _rejouerRequete(RequestOptions requeteOriginale) async {
+  Future<Response<dynamic>> _rejouerRequete(
+    RequestOptions requeteOriginale,
+  ) async {
     final token = await storage.getAccessToken();
     requeteOriginale.headers['Authorization'] = 'Bearer $token';
     requeteOriginale.extra['dejaRejouee'] = true;
@@ -104,12 +114,17 @@ class ApiClient {
     if (refreshToken == null) return false;
 
     try {
-      final dioNu = Dio(BaseOptions(
-        baseUrl: config.apiUrl,
-        connectTimeout: const Duration(seconds: 10),
-        receiveTimeout: const Duration(seconds: 10),
-      ));
-      final reponse = await dioNu.post('/auth/refresh/', data: {'refresh': refreshToken});
+      final dioNu = Dio(
+        BaseOptions(
+          baseUrl: config.apiUrl,
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
+      final reponse = await dioNu.post(
+        '/auth/refresh/',
+        data: {'refresh': refreshToken},
+      );
       final nouvelAccess = reponse.data['access'] as String;
       await storage.saveAccessToken(nouvelAccess);
       return true;

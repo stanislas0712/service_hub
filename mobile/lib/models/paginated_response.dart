@@ -19,8 +19,15 @@ class PaginatedResponse<T> {
     T Function(Map<String, dynamic>) fromJsonT,
   ) {
     if (data is List) {
-      final elements = data.map((e) => fromJsonT(e as Map<String, dynamic>)).toList();
-      return PaginatedResponse(count: elements.length, next: null, previous: null, results: elements);
+      final elements = data
+          .map((e) => fromJsonT(e as Map<String, dynamic>))
+          .toList();
+      return PaginatedResponse(
+        count: elements.length,
+        next: null,
+        previous: null,
+        results: elements,
+      );
     }
 
     final map = data as Map<String, dynamic>;

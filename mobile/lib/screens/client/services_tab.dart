@@ -24,7 +24,9 @@ class _ServicesTabState extends State<ServicesTab> {
     super.initState();
     // Différé après le premier frame : context.read est utilisable en
     // toute sécurité une fois l'arbre de widgets construit.
-    WidgetsBinding.instance.addPostFrameCallback((_) => context.read<ServicesProvider>().charger());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<ServicesProvider>().charger(),
+    );
   }
 
   @override
@@ -46,10 +48,20 @@ class _ServicesTabState extends State<ServicesTab> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${s.hello},', style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+                      Text(
+                        '${s.hello},',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
                       Text(
                         utilisateur?.username ?? '',
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: -0.3),
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: -0.3,
+                        ),
                       ),
                     ],
                   ),
@@ -62,9 +74,15 @@ class _ServicesTabState extends State<ServicesTab> {
             ),
             Expanded(
               child: RefreshableState(
-                enChargement: provider.etat == ChargementEtat.initial || provider.etat == ChargementEtat.chargement,
-                erreur: provider.etat == ChargementEtat.erreur ? provider.messageErreur : null,
-                estVide: provider.etat == ChargementEtat.succes && provider.services.isEmpty,
+                enChargement:
+                    provider.etat == ChargementEtat.initial ||
+                    provider.etat == ChargementEtat.chargement,
+                erreur: provider.etat == ChargementEtat.erreur
+                    ? provider.messageErreur
+                    : null,
+                estVide:
+                    provider.etat == ChargementEtat.succes &&
+                    provider.services.isEmpty,
                 messageVide: s.noServiceYet,
                 iconeVide: Icons.design_services_outlined,
                 onRefresh: provider.rafraichir,
@@ -86,7 +104,10 @@ class _ServicesTabState extends State<ServicesTab> {
                       borderRadius: BorderRadius.circular(12),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(12),
-                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.createDemande, arguments: service),
+                        onTap: () => Navigator.of(context).pushNamed(
+                          AppRoutes.createDemande,
+                          arguments: service,
+                        ),
                         child: Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
@@ -99,20 +120,33 @@ class _ServicesTabState extends State<ServicesTab> {
                               Container(
                                 width: 44,
                                 height: 44,
-                                decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
-                                child: Icon(iconForServiceName(service.nom), color: scheme.onPrimaryContainer, size: 24),
+                                decoration: BoxDecoration(
+                                  color: scheme.primaryContainer,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  iconForServiceName(service.nom),
+                                  color: scheme.onPrimaryContainer,
+                                  size: 24,
+                                ),
                               ),
                               const Spacer(),
                               Text(
                                 service.nom,
-                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 '${s.from} ${service.prixIndicatif} €',
-                                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: scheme.onSurfaceVariant,
+                                ),
                               ),
                             ],
                           ),

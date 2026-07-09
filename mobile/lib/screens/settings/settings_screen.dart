@@ -39,13 +39,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _enregistrerUrl() async {
     final s = context.read<LocaleProvider>().s;
     final url = _urlCtrl.text.trim();
-    if (url.isEmpty || !(url.startsWith('http://') || url.startsWith('https://'))) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.apiUrlInvalid)));
+    if (url.isEmpty ||
+        !(url.startsWith('http://') || url.startsWith('https://'))) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(s.apiUrlInvalid)));
       return;
     }
     await context.read<AppConfig>().setApiUrl(url);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.apiUrlSaved)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(s.apiUrlSaved)));
   }
 
   Future<void> _reinitialiserUrl() async {
@@ -62,8 +67,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: Text(s.logoutDialogTitle),
         content: Text(s.logoutDialogBody),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(s.cancel)),
-          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(s.logout)),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(s.logout),
+          ),
         ],
       ),
     );
@@ -71,7 +82,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     await context.read<AuthProvider>().deconnecter();
     if (!context.mounted) return;
-    Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
   }
 
   Future<void> _supprimerCompte(BuildContext context) async {
@@ -82,9 +95,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: Text(s.deleteAccountDialogTitle),
         content: Text(s.deleteAccountDialogBody),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(s.cancel)),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(s.cancel),
+          ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(s.delete),
           ),
@@ -98,9 +116,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!context.mounted) return;
 
     if (ok) {
-      Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
     } else if (authProvider.erreur != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(authProvider.erreur!)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(authProvider.erreur!)));
     }
   }
 
@@ -131,18 +153,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     radius: 26,
                     backgroundColor: scheme.primary,
                     child: Text(
-                      utilisateur.username.isNotEmpty ? utilisateur.username[0].toUpperCase() : '?',
-                      style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.bold, fontSize: 20),
+                      utilisateur.username.isNotEmpty
+                          ? utilisateur.username[0].toUpperCase()
+                          : '?',
+                      style: TextStyle(
+                        color: scheme.onPrimary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 20,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 14),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(utilisateur.username, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       Text(
-                        utilisateur.estClient ? s.roleClient : s.rolePrestataire,
-                        style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                        utilisateur.username,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        utilisateur.estClient
+                            ? s.roleClient
+                            : s.rolePrestataire,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -157,7 +196,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               leading: const Icon(Icons.edit_outlined),
               title: Text(s.editProfile),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EditProfileScreen())),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+              ),
             ),
           ),
           const SizedBox(height: 22),
@@ -168,7 +209,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               leading: const Icon(Icons.lock_outline),
               title: Text(s.changePassword),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChangePasswordScreen())),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
+              ),
             ),
           ),
           const SizedBox(height: 22),
@@ -180,9 +223,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
             valeur: themeProvider.mode,
             onChanged: themeProvider.changer,
             options: [
-              SegmentedOption(value: ThemeMode.light, label: s.themeLight, icon: Icons.light_mode_outlined),
-              SegmentedOption(value: ThemeMode.dark, label: s.themeDark, icon: Icons.dark_mode_outlined),
-              SegmentedOption(value: ThemeMode.system, label: s.themeSystem, icon: Icons.brightness_auto_outlined),
+              SegmentedOption(
+                value: ThemeMode.light,
+                label: s.themeLight,
+                icon: Icons.light_mode_outlined,
+              ),
+              SegmentedOption(
+                value: ThemeMode.dark,
+                label: s.themeDark,
+                icon: Icons.dark_mode_outlined,
+              ),
+              SegmentedOption(
+                value: ThemeMode.system,
+                label: s.themeSystem,
+                icon: Icons.brightness_auto_outlined,
+              ),
             ],
           ),
           const SizedBox(height: 18),
@@ -209,14 +264,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   TextField(
                     controller: _urlCtrl,
                     keyboardType: TextInputType.url,
-                    decoration: InputDecoration(labelText: s.apiUrl, prefixIcon: const Icon(Icons.link)),
+                    decoration: InputDecoration(
+                      labelText: s.apiUrl,
+                      prefixIcon: const Icon(Icons.link),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Expanded(child: FilledButton(onPressed: _enregistrerUrl, child: Text(s.save))),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: _enregistrerUrl,
+                          child: Text(s.save),
+                        ),
+                      ),
                       const SizedBox(width: 10),
-                      Expanded(child: OutlinedButton(onPressed: _reinitialiserUrl, child: Text(s.reset))),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _reinitialiserUrl,
+                          child: Text(s.reset),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -237,7 +305,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.delete_outline, color: scheme.error),
-                  title: Text(s.deleteAccount, style: TextStyle(color: scheme.error)),
+                  title: Text(
+                    s.deleteAccount,
+                    style: TextStyle(color: scheme.error),
+                  ),
                   onTap: () => _supprimerCompte(context),
                 ),
               ],

@@ -6,7 +6,11 @@ class EmptyView extends StatelessWidget {
   final String message;
   final IconData icon;
 
-  const EmptyView({super.key, required this.message, this.icon = Icons.inbox_outlined});
+  const EmptyView({
+    super.key,
+    required this.message,
+    this.icon = Icons.inbox_outlined,
+  });
 
   @override
   Widget build(BuildContext context) {

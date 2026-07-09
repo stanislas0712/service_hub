@@ -47,13 +47,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     // Le compte est créé : on connecte directement l'utilisateur avec les
     // identifiants qu'il vient de saisir, pour lui éviter un aller-retour
     // par l'écran de connexion.
-    final connecte = await authProvider.connecter(username: username, password: password);
+    final connecte = await authProvider.connecter(
+      username: username,
+      password: password,
+    );
     if (!mounted || !connecte) return;
 
     final destination = authProvider.utilisateur!.estClient
         ? AppRoutes.clientHome
         : AppRoutes.prestataireHome;
-    Navigator.of(context).pushNamedAndRemoveUntil(destination, (route) => false);
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(destination, (route) => false);
   }
 
   @override
@@ -74,20 +79,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 TextFormField(
                   controller: _usernameCtrl,
-                  decoration: InputDecoration(labelText: s.username, prefixIcon: const Icon(Icons.person_outline)),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
+                  decoration: InputDecoration(
+                    labelText: s.username,
+                    prefixIcon: const Icon(Icons.person_outline),
+                  ),
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _telephoneCtrl,
-                  decoration: InputDecoration(labelText: s.telephone, prefixIcon: const Icon(Icons.phone_outlined)),
+                  decoration: InputDecoration(
+                    labelText: s.telephone,
+                    prefixIcon: const Icon(Icons.phone_outlined),
+                  ),
                   keyboardType: TextInputType.phone,
-                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _passwordCtrl,
-                  decoration: InputDecoration(labelText: s.password, prefixIcon: const Icon(Icons.lock_outline)),
+                  decoration: InputDecoration(
+                    labelText: s.password,
+                    prefixIcon: const Icon(Icons.lock_outline),
+                  ),
                   obscureText: true,
                   validator: (v) {
                     if (v == null || v.isEmpty) return s.requiredField;
@@ -105,15 +121,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onChanged: (v) => setState(() => _role = v!),
                     child: Column(
                       children: [
-                        RadioListTile<String>(title: Text(s.roleClient), subtitle: Text(s.roleClientSub), value: 'client'),
-                        RadioListTile<String>(title: Text(s.rolePrestataire), subtitle: Text(s.rolePrestataireSub), value: 'prestataire'),
+                        RadioListTile<String>(
+                          title: Text(s.roleClient),
+                          subtitle: Text(s.roleClientSub),
+                          value: 'client',
+                        ),
+                        RadioListTile<String>(
+                          title: Text(s.rolePrestataire),
+                          subtitle: Text(s.rolePrestataireSub),
+                          value: 'prestataire',
+                        ),
                       ],
                     ),
                   ),
                 ),
                 if (authProvider.erreur != null) ...[
                   const SizedBox(height: 16),
-                  Text(authProvider.erreur!, style: TextStyle(color: scheme.error), textAlign: TextAlign.center),
+                  Text(
+                    authProvider.erreur!,
+                    style: TextStyle(color: scheme.error),
+                    textAlign: TextAlign.center,
+                  ),
                 ],
                 const SizedBox(height: 24),
                 FilledButton(
@@ -122,7 +150,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ? SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: scheme.onPrimary),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: scheme.onPrimary,
+                          ),
                         )
                       : Text(s.signUp),
                 ),

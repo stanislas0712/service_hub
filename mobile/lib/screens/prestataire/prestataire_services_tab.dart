@@ -21,7 +21,9 @@ class _PrestataireServicesTabState extends State<PrestataireServicesTab> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => context.read<ServicesProvider>().charger());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.read<ServicesProvider>().charger(),
+    );
   }
 
   @override
@@ -33,19 +35,29 @@ class _PrestataireServicesTabState extends State<PrestataireServicesTab> {
     return Scaffold(
       appBar: AppBar(
         title: Text(s.services),
-        actions: [IconButton(onPressed: provider.rafraichir, icon: const Icon(Icons.refresh))],
+        actions: [
+          IconButton(
+            onPressed: provider.rafraichir,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const CreateServiceScreen()),
-        ),
+        onPressed: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const CreateServiceScreen())),
         icon: const Icon(Icons.add),
         label: Text(s.addService),
       ),
       body: RefreshableState(
-        enChargement: provider.etat == ChargementEtat.initial || provider.etat == ChargementEtat.chargement,
-        erreur: provider.etat == ChargementEtat.erreur ? provider.messageErreur : null,
-        estVide: provider.etat == ChargementEtat.succes && provider.services.isEmpty,
+        enChargement:
+            provider.etat == ChargementEtat.initial ||
+            provider.etat == ChargementEtat.chargement,
+        erreur: provider.etat == ChargementEtat.erreur
+            ? provider.messageErreur
+            : null,
+        estVide:
+            provider.etat == ChargementEtat.succes && provider.services.isEmpty,
         messageVide: s.noServiceYetProvider,
         iconeVide: Icons.design_services_outlined,
         onRefresh: provider.rafraichir,
@@ -74,20 +86,33 @@ class _PrestataireServicesTabState extends State<PrestataireServicesTab> {
                   Container(
                     width: 44,
                     height: 44,
-                    decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
-                    child: Icon(iconForServiceName(service.nom), color: scheme.onPrimaryContainer, size: 24),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      iconForServiceName(service.nom),
+                      color: scheme.onPrimaryContainer,
+                      size: 24,
+                    ),
                   ),
                   const Spacer(),
                   Text(
                     service.nom,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${service.prixIndicatif} €',
-                    style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),

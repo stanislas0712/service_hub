@@ -38,12 +38,14 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
     });
     try {
       await context.read<ServicesProvider>().creerService(
-            nom: _nomCtrl.text.trim(),
-            description: _descriptionCtrl.text.trim(),
-            prixIndicatif: _prixCtrl.text.trim(),
-          );
+        nom: _nomCtrl.text.trim(),
+        description: _descriptionCtrl.text.trim(),
+        prixIndicatif: _prixCtrl.text.trim(),
+      );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.serviceAdded)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(s.serviceAdded)));
       Navigator.of(context).pop();
     } on ApiException catch (e) {
       setState(() => _erreur = e.message);
@@ -68,30 +70,51 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
               children: [
                 TextFormField(
                   controller: _nomCtrl,
-                  decoration: InputDecoration(labelText: s.serviceName, prefixIcon: const Icon(Icons.design_services_outlined)),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
+                  decoration: InputDecoration(
+                    labelText: s.serviceName,
+                    prefixIcon: const Icon(Icons.design_services_outlined),
+                  ),
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _descriptionCtrl,
-                  decoration: InputDecoration(labelText: s.description, prefixIcon: const Icon(Icons.description_outlined)),
+                  decoration: InputDecoration(
+                    labelText: s.description,
+                    prefixIcon: const Icon(Icons.description_outlined),
+                  ),
                   maxLines: 3,
-                  validator: (v) => (v == null || v.trim().isEmpty) ? s.requiredField : null,
+                  validator: (v) =>
+                      (v == null || v.trim().isEmpty) ? s.requiredField : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _prixCtrl,
-                  decoration: InputDecoration(labelText: s.servicePrice, prefixIcon: const Icon(Icons.euro_outlined)),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: s.servicePrice,
+                    prefixIcon: const Icon(Icons.euro_outlined),
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return s.requiredField;
-                    if (double.tryParse(v.replaceAll(',', '.')) == null) return s.invalidAmount;
+                    if (double.tryParse(v.replaceAll(',', '.')) == null) {
+                      return s.invalidAmount;
+                    }
                     return null;
                   },
                 ),
                 if (_erreur != null) ...[
                   const SizedBox(height: 16),
-                  Text(_erreur!, style: TextStyle(color: Theme.of(context).colorScheme.error), textAlign: TextAlign.center),
+                  Text(
+                    _erreur!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 ],
                 const SizedBox(height: 24),
                 FilledButton(
@@ -100,7 +123,10 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                       ? const SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : Text(s.addServiceSubmit),
                 ),
