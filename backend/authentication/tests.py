@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.test import override_settings
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -95,6 +96,28 @@ class AuthFlowTests(APITestCase):
 
         connexion = self.client.post('/api/auth/login/', {'username': 'diane', 'password': 'NouveauMdp123!'})
         self.assertEqual(connexion.status_code, status.HTTP_200_OK)
+
+    @override_settings(DEBUG=True)
+    def test_password_reset_request_includes_demo_code_when_debug(self):
+        # Pas de vraie passerelle SMS dans ce périmètre : en mode
+        # développement/démo, le code est aussi renvoyé dans la réponse
+        # pour pouvoir tester le flux sans accès à la console serveur.
+        User.objects.create_user(username='irene', telephone='0600000011', password='AncienMdp123!', role='client')
+        reponse = self.client.post('/api/auth/mot-de-passe-oublie/demander-code/', {
+            'username': 'irene', 'telephone': '0600000011',
+        })
+        self.assertEqual(reponse.status_code, status.HTTP_200_OK)
+        code = CodeReinitialisation.objects.get(utilisateur__username='irene')
+        self.assertEqual(reponse.data['code_demo'], code.code)
+
+    @override_settings(DEBUG=False, ALLOWED_HOSTS=['testserver'])
+    def test_password_reset_request_hides_demo_code_when_not_debug(self):
+        User.objects.create_user(username='jacques', telephone='0600000012', password='AncienMdp123!', role='client')
+        reponse = self.client.post('/api/auth/mot-de-passe-oublie/demander-code/', {
+            'username': 'jacques', 'telephone': '0600000012',
+        })
+        self.assertEqual(reponse.status_code, status.HTTP_200_OK)
+        self.assertNotIn('code_demo', reponse.data)
 
     def test_password_reset_request_rejects_mismatched_telephone(self):
         User.objects.create_user(username='eric', telephone='0600000005', password='AncienMdp123!', role='client')

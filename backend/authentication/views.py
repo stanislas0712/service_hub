@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
@@ -98,7 +99,15 @@ class DemanderCodeReinitialisationView(generics.GenericAPIView):
         serializer.is_valid(raise_exception=True)
         code = serializer.save()
         envoyer_sms(code.utilisateur.telephone, f'Votre code ServiceHub : {code.code}')
-        return Response({'detail': 'Un code de vérification a été envoyé par SMS.'})
+
+        reponse = {'detail': 'Un code de vérification a été envoyé par SMS.'}
+        if settings.DEBUG:
+            # Pas de vraie passerelle SMS dans le périmètre de ce test :
+            # en développement/démo (DEBUG=True uniquement, jamais en
+            # production), le code est aussi renvoyé ici pour pouvoir
+            # tester le flux sans accès à la console du serveur.
+            reponse['code_demo'] = code.code
+        return Response(reponse)
 
 
 class ConfirmerReinitialisationView(generics.GenericAPIView):
