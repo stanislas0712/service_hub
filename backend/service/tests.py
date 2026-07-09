@@ -8,7 +8,8 @@ User = get_user_model()
 
 
 class ServicePermissionTests(APITestCase):
-    """Le contrôle d'accès par rôle doit être appliqué côté serveur."""
+    """La création de service est ouverte aux deux rôles ; seule
+    l'authentification est requise côté serveur."""
 
     def setUp(self):
         self.client_user = User.objects.create_user(
@@ -26,13 +27,15 @@ class ServicePermissionTests(APITestCase):
         self.assertEqual(reponse.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Service.objects.count(), 1)
 
-    def test_client_cannot_create_service(self):
+    def test_client_can_create_service(self):
+        # Un client peut créer le service qu'il recherche s'il n'existe
+        # pas encore, pour pouvoir ensuite créer sa demande dessus.
         self.client.force_authenticate(self.client_user)
         reponse = self.client.post('/api/services/', {
-            'nom': 'Plomberie', 'description': 'Reparation', 'prix_indicatif': '60.00',
+            'nom': 'Peinture', 'description': 'Peinture interieure', 'prix_indicatif': '80.00',
         })
-        self.assertEqual(reponse.status_code, status.HTTP_403_FORBIDDEN)
-        self.assertEqual(Service.objects.count(), 0)
+        self.assertEqual(reponse.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(Service.objects.count(), 1)
 
     def test_list_services_requires_authentication(self):
         reponse = self.client.get('/api/services/')
