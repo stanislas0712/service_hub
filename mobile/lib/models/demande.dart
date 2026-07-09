@@ -65,6 +65,7 @@ class Demande {
   final String? clientUsername;
   final String? prestataireUsername;
   final DateTime? dateCreation;
+  final bool paye;
 
   Demande({
     required this.id,
@@ -77,6 +78,7 @@ class Demande {
     this.clientUsername,
     this.prestataireUsername,
     this.dateCreation,
+    this.paye = false,
   });
 
   factory Demande.fromJson(Map<String, dynamic> json) {
@@ -111,6 +113,7 @@ class Demande {
               ? champPrestataire['username'] as String?
               : null),
       dateCreation: _parserDate(json['date_creation'] ?? json['created_at']),
+      paye: json['paye'] as bool? ?? false,
     );
   }
 

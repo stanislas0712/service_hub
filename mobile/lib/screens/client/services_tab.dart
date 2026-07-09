@@ -7,6 +7,7 @@ import '../../providers/services_provider.dart';
 import '../../routes.dart';
 import '../../theme/service_icons.dart';
 import '../../widgets/refreshable_state.dart';
+import '../../widgets/search_field.dart';
 
 /// Onglet client "Accueil" : catalogue des services disponibles, avec
 /// pull-to-refresh. Un tap sur un service ouvre l'écran de création de
@@ -72,6 +73,13 @@ class _ServicesTabState extends State<ServicesTab> {
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              child: SearchField(
+                hintText: s.searchServiceHint,
+                onChanged: (texte) => provider.rechercher(texte),
+              ),
+            ),
             Expanded(
               child: RefreshableState(
                 enChargement:
@@ -83,7 +91,9 @@ class _ServicesTabState extends State<ServicesTab> {
                 estVide:
                     provider.etat == ChargementEtat.succes &&
                     provider.services.isEmpty,
-                messageVide: s.noServiceYet,
+                messageVide: provider.recherche.isNotEmpty
+                    ? s.noSearchResults
+                    : s.noServiceYet,
                 iconeVide: Icons.design_services_outlined,
                 onRefresh: provider.rafraichir,
                 onRetry: provider.charger,

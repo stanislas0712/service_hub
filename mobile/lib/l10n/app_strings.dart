@@ -80,6 +80,14 @@ class Strings {
   String get statusEnCours => _fr ? 'En cours' : 'In progress';
   String get statusTerminee => _fr ? 'Terminée' : 'Completed';
   String get statusAnnulee => _fr ? 'Annulée' : 'Cancelled';
+  String get filterAll => _fr ? 'Toutes' : 'All';
+  String get searchServiceHint =>
+      _fr ? 'Rechercher un service…' : 'Search a service…';
+  String get searchRequestHint =>
+      _fr ? 'Rechercher une demande…' : 'Search a request…';
+  String get noSearchResults => _fr
+      ? 'Aucun résultat pour cette recherche.'
+      : 'No results for this search.';
 
   String statusLabel(DemandeStatut statut) {
     switch (statut) {
@@ -127,6 +135,7 @@ class Strings {
       ? 'Voulez-vous vraiment annuler cette demande ?'
       : 'Do you really want to cancel this request?';
   String get payNow => _fr ? 'Payer (simulation)' : 'Pay (simulation)';
+  String get paidLabel => _fr ? 'Payé' : 'Paid';
   String get paymentTitle =>
       _fr ? 'Paiement (simulation)' : 'Payment (simulation)';
   String get amountToPay => _fr ? 'Montant à payer' : 'Amount to pay';

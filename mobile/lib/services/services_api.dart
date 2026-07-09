@@ -10,11 +10,17 @@ class ServicesApi {
   final ApiClient apiClient;
   ServicesApi(this.apiClient);
 
-  Future<PaginatedResponse<ServiceModel>> fetchServices({int page = 1}) async {
+  Future<PaginatedResponse<ServiceModel>> fetchServices({
+    int page = 1,
+    String? recherche,
+  }) async {
     try {
       final reponse = await apiClient.dio.get(
         '/services/',
-        queryParameters: {'page': page},
+        queryParameters: {
+          'page': page,
+          if (recherche != null && recherche.isNotEmpty) 'q': recherche,
+        },
       );
       return PaginatedResponse.fromJson(reponse.data, ServiceModel.fromJson);
     } on DioException catch (e) {

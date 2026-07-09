@@ -16,12 +16,13 @@ class ServicesProvider extends ChangeNotifier {
   ChargementEtat etat = ChargementEtat.initial;
   List<ServiceModel> services = [];
   String? messageErreur;
+  String recherche = '';
 
   Future<void> charger() async {
     etat = ChargementEtat.chargement;
     notifyListeners();
     try {
-      final reponse = await servicesApi.fetchServices();
+      final reponse = await servicesApi.fetchServices(recherche: recherche);
       services = reponse.results;
       etat = ChargementEtat.succes;
     } on ApiException catch (e) {
@@ -33,6 +34,12 @@ class ServicesProvider extends ChangeNotifier {
 
   /// Utilisé par le pull-to-refresh.
   Future<void> rafraichir() => charger();
+
+  /// Met à jour le texte de recherche et relance le chargement filtré.
+  Future<void> rechercher(String texte) {
+    recherche = texte;
+    return charger();
+  }
 
   /// Ajoute un service (prestataire) et l'insère dans la liste locale sans
   /// recharger toute la liste depuis le serveur.

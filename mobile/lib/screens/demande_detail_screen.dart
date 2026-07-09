@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_strings.dart';
 import '../models/demande.dart';
 import '../providers/auth_provider.dart';
 import '../providers/demandes_provider.dart';
@@ -282,7 +283,15 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
                           ),
                         ),
                         const SizedBox(height: 5),
-                        StatusBadge(statut: demande.statut),
+                        Row(
+                          children: [
+                            StatusBadge(statut: demande.statut),
+                            if (demande.paye) ...[
+                              const SizedBox(width: 8),
+                              _badgePaye(scheme, s),
+                            ],
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -362,6 +371,31 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
         if (estClient) ..._actionsClient(context, demande),
         if (estPrestataire) ..._actionsPrestataire(context, demande),
       ],
+    );
+  }
+
+  Widget _badgePaye(ColorScheme scheme, Strings s) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.check_circle, size: 13, color: scheme.onPrimaryContainer),
+          const SizedBox(width: 4),
+          Text(
+            s.paidLabel,
+            style: TextStyle(
+              color: scheme.onPrimaryContainer,
+              fontWeight: FontWeight.w600,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -579,7 +613,7 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
         ),
       ];
     }
-    if (demande.statut == DemandeStatut.terminee) {
+    if (demande.statut == DemandeStatut.terminee && !demande.paye) {
       return [
         _barreAction(
           FilledButton.icon(

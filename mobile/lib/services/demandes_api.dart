@@ -14,11 +14,19 @@ class DemandesApi {
   /// un client ne voit que ses propres demandes, un prestataire ne voit
   /// que celles qui lui sont assignées. Un seul appel suffit donc pour
   /// les deux rôles.
-  Future<PaginatedResponse<Demande>> fetchDemandes({int page = 1}) async {
+  Future<PaginatedResponse<Demande>> fetchDemandes({
+    int page = 1,
+    String? recherche,
+    DemandeStatut? statut,
+  }) async {
     try {
       final reponse = await apiClient.dio.get(
         '/demandes/',
-        queryParameters: {'page': page},
+        queryParameters: {
+          'page': page,
+          if (recherche != null && recherche.isNotEmpty) 'q': recherche,
+          if (statut != null) 'statut': statut.valeurApi,
+        },
       );
       return PaginatedResponse.fromJson(reponse.data, Demande.fromJson);
     } on DioException catch (e) {
