@@ -14,9 +14,16 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    """Création de compte : POST /auth/register/ {username, telephone, password, role}."""
+    """Création de compte : POST /auth/register/ {username, telephone, password, role}.
+
+    Le rôle "admin" n'est jamais autorisé ici, même via un appel API
+    direct : seuls "client" et "prestataire" sont proposés à
+    l'inscription. Un compte admin ne peut être créé que côté serveur
+    (admin Django ou `createsuperuser`).
+    """
 
     password = serializers.CharField(write_only=True, validators=[validate_password])
+    role = serializers.ChoiceField(choices=[User.Role.CLIENT, User.Role.PRESTATAIRE])
 
     class Meta:
         model = User

@@ -158,3 +158,20 @@ class DemandeWorkflowTests(APITestCase):
         self.assertEqual(reponse.data['count'], 1)
         reponse = self.client.get('/api/demandes/', {'q': 'introuvable'})
         self.assertEqual(reponse.data['count'], 0)
+
+    def test_admin_voit_toutes_les_demandes(self):
+        self._creer_demande()
+        autre_client = User.objects.create_user(
+            username='denise', telephone='0600000009', password='MotDePasse123!', role='client',
+        )
+        self.client.force_authenticate(autre_client)
+        self.client.post('/api/demandes/', {
+            'service': self.service.id, 'description': 'Autre fuite', 'adresse': '2 rue Autre',
+        })
+
+        admin = User.objects.create_user(
+            username='admin_hub', telephone='0600000010', password='MotDePasse123!', role='admin',
+        )
+        self.client.force_authenticate(admin)
+        reponse = self.client.get('/api/demandes/')
+        self.assertEqual(reponse.data['count'], 2)

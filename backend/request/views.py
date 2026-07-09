@@ -20,7 +20,11 @@ class DemandeListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        if user.est_prestataire:
+        if user.est_admin:
+            # L'admin voit toutes les demandes, tous clients/prestataires
+            # confondus.
+            queryset = Demande.objects.all()
+        elif user.est_prestataire:
             # Un prestataire voit les demandes qu'il a déjà prises en
             # charge, plus les nouvelles demandes pas encore assignées
             # (qu'il peut "récupérer" en faisant progresser leur statut).
@@ -66,7 +70,8 @@ class DemandeDetailView(generics.RetrieveAPIView):
         demande = super().get_object()
         user = self.request.user
         autorise = (
-            demande.client_id == user.id
+            user.est_admin
+            or demande.client_id == user.id
             or demande.prestataire_id == user.id
             or (
                 user.est_prestataire

@@ -198,7 +198,13 @@ elles nécessitent un header `Authorization: Bearer <access_token>`.
 | POST | `/auth/refresh/` | `{refresh}` | `{access}` |
 | GET | `/auth/me/` | — | `{id, username, telephone, role}` |
 
-`role` vaut `client` ou `prestataire`.
+`role` vaut `client` ou `prestataire` à l'inscription (l'API refuse
+`admin` sur cet endpoint, même en appel direct). Un 3e rôle, `admin`,
+existe : il voit toutes les demandes (`GET /demandes/` non filtré) et
+n'est attribuable que côté serveur (`createsuperuser` ou admin Django) —
+jamais via l'inscription. Le tableau de bord `/admin/` (thème Jazzmin)
+liste les utilisateurs avec username, téléphone, mot de passe haché
+(tronqué), rôle et statut (actif/inactif).
 
 ### Services
 

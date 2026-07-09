@@ -32,3 +32,13 @@ class AuthFlowTests(APITestCase):
     def test_me_requires_authentication(self):
         reponse = self.client.get('/api/auth/me/')
         self.assertEqual(reponse.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_register_rejects_admin_role(self):
+        reponse = self.client.post('/api/auth/register/', {
+            'username': 'faux_admin',
+            'telephone': '0600000099',
+            'password': 'MotDePasse123!',
+            'role': 'admin',
+        })
+        self.assertEqual(reponse.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(User.objects.filter(username='faux_admin').exists())
