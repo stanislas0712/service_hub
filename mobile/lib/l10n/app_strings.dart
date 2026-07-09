@@ -141,6 +141,11 @@ class Strings {
       ? 'Cette action est irréversible : toutes vos données seront supprimées. Continuer ?'
       : 'This action is irreversible: all your data will be deleted. Continue?';
   String get delete => _fr ? 'Supprimer' : 'Delete';
+  String get advanced => _fr ? 'Avancé' : 'Advanced';
+  String get apiUrl => _fr ? "URL de l'API" : 'API URL';
+  String get apiUrlInvalid => _fr ? "L'URL doit commencer par http:// ou https://" : 'The URL must start with http:// or https://';
+  String get apiUrlSaved => _fr ? "URL de l'API mise à jour." : 'API URL updated.';
+  String get reset => _fr ? 'Réinitialiser' : 'Reset';
 
   // Prestataire — services
   String get services => _fr ? 'Services' : 'Services';

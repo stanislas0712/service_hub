@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/app_config.dart';
 import '../../l10n/app_strings.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/locale_provider.dart';
@@ -11,9 +12,47 @@ import 'change_password_screen.dart';
 import 'edit_profile_screen.dart';
 
 /// Écran Paramètres : profil (modifier/supprimer), sécurité (mot de
-/// passe), apparence (thème, langue) et déconnexion.
-class SettingsScreen extends StatelessWidget {
+/// passe), apparence (thème, langue), section Avancé (URL de l'API) et
+/// déconnexion.
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  late final TextEditingController _urlCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _urlCtrl = TextEditingController(text: context.read<AppConfig>().apiUrl);
+  }
+
+  @override
+  void dispose() {
+    _urlCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _enregistrerUrl() async {
+    final s = context.read<LocaleProvider>().s;
+    final url = _urlCtrl.text.trim();
+    if (url.isEmpty || !(url.startsWith('http://') || url.startsWith('https://'))) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.apiUrlInvalid)));
+      return;
+    }
+    await context.read<AppConfig>().setApiUrl(url);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.apiUrlSaved)));
+  }
+
+  Future<void> _reinitialiserUrl() async {
+    final config = context.read<AppConfig>();
+    await config.resetToDefault();
+    _urlCtrl.text = config.apiUrl;
+  }
 
   Future<void> _seDeconnecter(BuildContext context) async {
     final s = context.read<LocaleProvider>().s;
@@ -156,6 +195,33 @@ class SettingsScreen extends StatelessWidget {
               SegmentedOption(value: AppLocale.fr, label: 'Français'),
               SegmentedOption(value: AppLocale.en, label: 'English'),
             ],
+          ),
+          const SizedBox(height: 22),
+          Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: Card(
+              clipBehavior: Clip.antiAlias,
+              child: ExpansionTile(
+                leading: const Icon(Icons.tune),
+                title: Text(s.advanced),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                children: [
+                  TextField(
+                    controller: _urlCtrl,
+                    keyboardType: TextInputType.url,
+                    decoration: InputDecoration(labelText: s.apiUrl, prefixIcon: const Icon(Icons.link)),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(child: FilledButton(onPressed: _enregistrerUrl, child: Text(s.save))),
+                      const SizedBox(width: 10),
+                      Expanded(child: OutlinedButton(onPressed: _reinitialiserUrl, child: Text(s.reset))),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 22),
           Text(s.account, style: Theme.of(context).textTheme.labelLarge),
