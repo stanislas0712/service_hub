@@ -67,3 +67,32 @@ class ChangePasswordSerializer(serializers.Serializer):
         user.set_password(self.validated_data['nouveau_mot_de_passe'])
         user.save(update_fields=['password'])
         return user
+
+
+class ForgotPasswordSerializer(serializers.Serializer):
+    """Réinitialisation du mot de passe : POST /auth/mot-de-passe-oublie/
+    {username, telephone, nouveau_mot_de_passe}.
+
+    L'identité est vérifiée par la correspondance username + téléphone
+    (pas de passerelle SMS/OTP réelle dans le périmètre du test — même
+    logique de simulation que le paiement mobile money)."""
+
+    username = serializers.CharField()
+    telephone = serializers.CharField()
+    nouveau_mot_de_passe = serializers.CharField(write_only=True, validators=[validate_password])
+
+    def validate(self, attrs):
+        try:
+            utilisateur = User.objects.get(username=attrs['username'], telephone=attrs['telephone'])
+        except User.DoesNotExist:
+            raise serializers.ValidationError(
+                "Aucun compte ne correspond à ce nom d'utilisateur et ce numéro de téléphone."
+            )
+        attrs['utilisateur'] = utilisateur
+        return attrs
+
+    def save(self):
+        utilisateur = self.validated_data['utilisateur']
+        utilisateur.set_password(self.validated_data['nouveau_mot_de_passe'])
+        utilisateur.save(update_fields=['password'])
+        return utilisateur

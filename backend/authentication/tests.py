@@ -42,3 +42,30 @@ class AuthFlowTests(APITestCase):
         })
         self.assertEqual(reponse.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertFalse(User.objects.filter(username='faux_admin').exists())
+
+    def test_login_unknown_username_gives_specific_message(self):
+        reponse = self.client.post('/api/auth/login/', {'username': 'inconnu', 'password': 'peu-importe'})
+        self.assertEqual(reponse.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(reponse.data['detail'], 'Utilisateur non trouvé sur la plateforme.')
+
+    def test_login_wrong_password_gives_specific_message(self):
+        User.objects.create_user(username='carla', telephone='0600000003', password='MotDePasse123!', role='client')
+        reponse = self.client.post('/api/auth/login/', {'username': 'carla', 'password': 'mauvais'})
+        self.assertEqual(reponse.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(reponse.data['detail'], 'Mot de passe incorrect.')
+
+    def test_forgot_password_resets_with_matching_username_and_telephone(self):
+        User.objects.create_user(username='diane', telephone='0600000004', password='AncienMdp123!', role='client')
+        reponse = self.client.post('/api/auth/mot-de-passe-oublie/', {
+            'username': 'diane', 'telephone': '0600000004', 'nouveau_mot_de_passe': 'NouveauMdp123!',
+        })
+        self.assertEqual(reponse.status_code, status.HTTP_200_OK)
+        connexion = self.client.post('/api/auth/login/', {'username': 'diane', 'password': 'NouveauMdp123!'})
+        self.assertEqual(connexion.status_code, status.HTTP_200_OK)
+
+    def test_forgot_password_rejects_mismatched_telephone(self):
+        User.objects.create_user(username='eric', telephone='0600000005', password='AncienMdp123!', role='client')
+        reponse = self.client.post('/api/auth/mot-de-passe-oublie/', {
+            'username': 'eric', 'telephone': '0000000000', 'nouveau_mot_de_passe': 'NouveauMdp123!',
+        })
+        self.assertEqual(reponse.status_code, status.HTTP_400_BAD_REQUEST)

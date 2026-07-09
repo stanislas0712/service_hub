@@ -1,14 +1,19 @@
 from django.urls import path
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenRefreshView
 
-from .views import ChangePasswordView, MeView, RegisterView
+from .views import (
+    ChangePasswordView,
+    ForgotPasswordView,
+    LoginView,
+    MeView,
+    RegisterView,
+)
 
 urlpatterns = [
     path('auth/register/', RegisterView.as_view(), name='auth-register'),
-    # TokenObtainPairView renvoie déjà {access, refresh} à partir de
-    # {username, password} : pas besoin de vue/serializer maison.
-    path('auth/login/', TokenObtainPairView.as_view(), name='auth-login'),
+    path('auth/login/', LoginView.as_view(), name='auth-login'),
     path('auth/refresh/', TokenRefreshView.as_view(), name='auth-refresh'),
     path('auth/me/', MeView.as_view(), name='auth-me'),
     path('auth/change-password/', ChangePasswordView.as_view(), name='auth-change-password'),
+    path('auth/mot-de-passe-oublie/', ForgotPasswordView.as_view(), name='auth-forgot-password'),
 ]
