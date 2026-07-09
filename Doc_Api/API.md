@@ -5,8 +5,8 @@ préfixées par `/api/` (ex. base locale : `http://localhost:8000/api`).
 
 ## Authentification
 
-Toutes les routes, sauf `/auth/register/` et `/auth/login/` (et
-`/auth/refresh/`), nécessitent un header :
+Toutes les routes, sauf `/auth/register/`, `/auth/login/`,
+`/auth/refresh/` et `/auth/mot-de-passe-oublie/`, nécessitent un header :
 
 ```
 Authorization: Bearer <access_token>
@@ -71,13 +71,19 @@ Création de compte. Accès libre (`AllowAny`).
 
 ### `POST /auth/login/`
 
-Vue standard `TokenObtainPairView` (SimpleJWT).
+Vue maison (pas le `TokenObtainPairView` standard de SimpleJWT) : renvoie
+un message distinct selon la cause de l'échec, plutôt qu'un message
+générique.
 
 **Corps** : `{"username": "...", "password": "..."}`
 
 **Réponse** `200 OK` : `{"access": "...", "refresh": "..."}`
 
-**Erreur** `401` si identifiants invalides.
+**Erreurs** `401` :
+
+- `{"detail": "Utilisateur non trouvé sur la plateforme."}` — aucun compte avec ce nom d'utilisateur.
+- `{"detail": "Mot de passe incorrect."}` — compte trouvé, mauvais mot de passe.
+- `{"detail": "Ce compte est désactivé."}` — compte existant mais `is_active = False`.
 
 ### `POST /auth/refresh/`
 
@@ -128,6 +134,26 @@ client, ou détachées (`prestataire = null`) s'il était prestataire (voir
 
 **Erreur** `400` si l'ancien mot de passe est incorrect, ou si le nouveau
 ne passe pas les validateurs Django.
+
+### `POST /auth/mot-de-passe-oublie/`
+
+Réinitialisation du mot de passe sans authentification. Accès libre
+(`AllowAny`) : l'identité est vérifiée par la correspondance
+`username` + `telephone` (pas de passerelle SMS/OTP réelle dans le
+périmètre du test — même logique de simulation que le paiement mobile
+money).
+
+**Corps** :
+
+```json
+{ "username": "awa", "telephone": "0700000001", "nouveau_mot_de_passe": "..." }
+```
+
+**Réponse** `200 OK` : `{"detail": "Mot de passe réinitialisé avec succès."}`
+
+**Erreur** `400` si aucun compte ne correspond à ce couple
+username/téléphone, ou si le nouveau mot de passe ne passe pas les
+validateurs Django.
 
 ---
 
@@ -303,6 +329,7 @@ une simulation purement visuelle, non transmis à l'API).
 | PATCH | `/auth/me/` | Authentifié |
 | DELETE | `/auth/me/` | Authentifié |
 | POST | `/auth/change-password/` | Authentifié |
+| POST | `/auth/mot-de-passe-oublie/` | Public |
 | GET | `/services/` | Authentifié |
 | POST | `/services/` | Authentifié (client ou prestataire) |
 | GET | `/services/{id}/` | Authentifié |
