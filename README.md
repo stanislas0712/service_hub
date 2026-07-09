@@ -8,6 +8,11 @@ mobile money). Un troisième rôle, **admin**, voit toutes les demandes
 sans restriction et gère les utilisateurs depuis l'interface
 d'administration Django.
 
+> **Important** : le téléphone (ou l'émulateur) et le PC qui héberge le
+> backend doivent être sur le **même réseau Wi-Fi**. L'app mobile parle
+> à l'API via l'IP Wi-Fi du PC (pas `localhost`) : sans ça, la connexion,
+> le chargement des services et tout le reste ne fonctionneront pas.
+
 Projet composé de deux parties indépendantes dans ce dépôt :
 
 ```text
