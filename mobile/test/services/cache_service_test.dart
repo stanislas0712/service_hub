@@ -1,13 +1,13 @@
 // Test unitaire : le cache local doit restituer fidèlement une liste de
 // services sauvegardée, avec une date de sauvegarde associée.
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servicehub_mobile/models/service_model.dart';
 import 'package:servicehub_mobile/services/cache_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
   });
 
   test(

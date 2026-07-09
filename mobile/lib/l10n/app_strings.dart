@@ -38,8 +38,13 @@ class Strings {
   String get forgotPasswordTitle =>
       _fr ? 'Mot de passe oublié' : 'Forgot password';
   String get forgotPasswordHelper => _fr
-      ? "Indiquez votre nom d'utilisateur et votre numéro de téléphone pour définir un nouveau mot de passe."
-      : 'Enter your username and phone number to set a new password.';
+      ? "Indiquez votre nom d'utilisateur et votre numéro de téléphone : un code de vérification vous sera envoyé par SMS."
+      : "Enter your username and phone number: we'll send you a verification code by SMS.";
+  String get sendResetCode => _fr ? 'Envoyer le code' : 'Send code';
+  String get resetCodeSentHelper => _fr
+      ? 'Un code à 6 chiffres a été envoyé par SMS. Saisissez-le avec votre nouveau mot de passe.'
+      : 'A 6-digit code was sent by SMS. Enter it along with your new password.';
+  String get resetCode => _fr ? 'Code reçu par SMS' : 'Code received by SMS';
   String get resetPassword =>
       _fr ? 'Réinitialiser le mot de passe' : 'Reset password';
   String get passwordResetSuccess => _fr

@@ -105,8 +105,15 @@ Le backend Django doit être lancé au préalable (`python manage.py runserver
 
 ```bash
 cd mobile
-flutter build apk --release --dart-define=API_URL=https://mon-api.exemple.com/api
+flutter build apk --release --obfuscate --split-debug-info=build/debug-info \
+  --dart-define=API_URL=https://mon-api.exemple.com/api
 ```
+
+`--obfuscate` renomme les identifiants Dart (classes, méthodes) dans le
+binaire livré, pour limiter la rétro-ingénierie de l'APK ;
+`--split-debug-info` conserve à part les symboles nécessaires pour
+déchiffrer une stack trace obfusquée en cas de crash (dossier à garder,
+ne pas livrer avec l'APK).
 
 L'APK généré se trouve ensuite dans :
 

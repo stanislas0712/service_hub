@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Cache local très simple (lecture seule) pour permettre de consulter la
 /// dernière liste chargée avec succès quand le réseau est indisponible.
@@ -8,27 +8,36 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Volontairement limité : pas de file d'actions à resynchroniser, pas de
 /// création/modification hors-ligne — seulement afficher les dernières
 /// données connues au lieu d'un écran d'erreur.
+///
+/// Passe par flutter_secure_storage (Keystore Android) plutôt que
+/// SharedPreferences : ce cache contient des données personnelles
+/// (profil, adresses des demandes, noms d'utilisateur) qui n'ont pas
+/// plus vocation à traîner en clair sur le disque que les jetons JWT.
 class CacheService {
+  final FlutterSecureStorage _storage = const FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+  );
+
   Future<void> sauvegarderListe(
     String cle,
     List<Map<String, dynamic>> donnees,
   ) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(cle, jsonEncode(donnees));
-    await prefs.setString('${cle}_date', DateTime.now().toIso8601String());
+    await _storage.write(key: cle, value: jsonEncode(donnees));
+    await _storage.write(
+      key: '${cle}_date',
+      value: DateTime.now().toIso8601String(),
+    );
   }
 
   Future<List<Map<String, dynamic>>?> chargerListe(String cle) async {
-    final prefs = await SharedPreferences.getInstance();
-    final brut = prefs.getString(cle);
+    final brut = await _storage.read(key: cle);
     if (brut == null) return null;
     final liste = jsonDecode(brut) as List;
     return liste.cast<Map<String, dynamic>>();
   }
 
   Future<DateTime?> dateSauvegarde(String cle) async {
-    final prefs = await SharedPreferences.getInstance();
-    final brut = prefs.getString('${cle}_date');
+    final brut = await _storage.read(key: '${cle}_date');
     if (brut == null) return null;
     return DateTime.tryParse(brut);
   }
@@ -39,13 +48,11 @@ class CacheService {
     String cle,
     Map<String, dynamic> donnees,
   ) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(cle, jsonEncode(donnees));
+    await _storage.write(key: cle, value: jsonEncode(donnees));
   }
 
   Future<Map<String, dynamic>?> chargerObjet(String cle) async {
-    final prefs = await SharedPreferences.getInstance();
-    final brut = prefs.getString(cle);
+    final brut = await _storage.read(key: cle);
     if (brut == null) return null;
     return jsonDecode(brut) as Map<String, dynamic>;
   }

@@ -102,23 +102,52 @@ class AuthService {
     }
   }
 
+  /// Déconnexion : blackliste le refresh token côté serveur (pour qu'il
+  /// ne puisse plus être rejoué s'il a fuité) avant de nettoyer le
+  /// stockage local. L'échec de l'appel serveur (déjà hors ligne, jeton
+  /// déjà expiré...) ne doit jamais empêcher la déconnexion locale.
   Future<void> logout() async {
-    await storage.clearTokens();
+    try {
+      final refresh = await storage.getRefreshToken();
+      if (refresh != null) {
+        await apiClient.dio.post('/auth/logout/', data: {'refresh': refresh});
+      }
+    } on DioException catch (_) {
+      // Volontairement silencieux : la déconnexion locale doit toujours
+      // réussir, même sans réseau.
+    } finally {
+      await storage.clearTokens();
+    }
   }
 
-  /// Réinitialise le mot de passe via username + téléphone (voir
-  /// ForgotPasswordSerializer côté backend), sans authentification.
-  Future<void> motDePasseOublie({
+  /// Étape 1/2 de la réinitialisation de mot de passe : demande l'envoi
+  /// d'un code par SMS (simulé côté backend) au numéro déclaré du compte.
+  Future<void> demanderCodeReinitialisation({
     required String username,
     required String telephone,
+  }) async {
+    try {
+      await apiClient.dio.post(
+        '/auth/mot-de-passe-oublie/demander-code/',
+        data: {'username': username, 'telephone': telephone},
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  /// Étape 2/2 : confirme le code reçu et fixe le nouveau mot de passe.
+  Future<void> confirmerReinitialisation({
+    required String username,
+    required String code,
     required String nouveauMotDePasse,
   }) async {
     try {
       await apiClient.dio.post(
-        '/auth/mot-de-passe-oublie/',
+        '/auth/mot-de-passe-oublie/confirmer/',
         data: {
           'username': username,
-          'telephone': telephone,
+          'code': code,
           'nouveau_mot_de_passe': nouveauMotDePasse,
         },
       );
