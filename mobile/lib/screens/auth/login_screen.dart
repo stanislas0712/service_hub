@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../routes.dart';
+import 'forgot_password_screen.dart';
 
 /// Écran de connexion : formulaire nom d'utilisateur / mot de passe avec
 /// validation des champs vides et affichage d'un message d'erreur API
@@ -129,15 +130,26 @@ class _LoginScreenState extends State<LoginScreen> {
                     validator: (v) =>
                         (v == null || v.isEmpty) ? s.requiredField : null,
                   ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const ForgotPasswordScreen(),
+                        ),
+                      ),
+                      child: Text(s.forgotPassword),
+                    ),
+                  ),
                   if (authProvider.erreur != null) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 4),
                     Text(
                       authProvider.erreur!,
                       style: TextStyle(color: scheme.error),
                       textAlign: TextAlign.center,
                     ),
                   ],
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
                   FilledButton(
                     onPressed: authProvider.chargement ? null : _seConnecter,
                     child: authProvider.chargement

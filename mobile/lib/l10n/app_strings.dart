@@ -33,6 +33,18 @@ class Strings {
   String get noAccountYet => _fr
       ? "Pas encore de compte ? S'inscrire"
       : "Don't have an account? Sign up";
+  String get forgotPassword =>
+      _fr ? 'Mot de passe oublié ?' : 'Forgot password?';
+  String get forgotPasswordTitle =>
+      _fr ? 'Mot de passe oublié' : 'Forgot password';
+  String get forgotPasswordHelper => _fr
+      ? "Indiquez votre nom d'utilisateur et votre numéro de téléphone pour définir un nouveau mot de passe."
+      : 'Enter your username and phone number to set a new password.';
+  String get resetPassword =>
+      _fr ? 'Réinitialiser le mot de passe' : 'Reset password';
+  String get passwordResetSuccess => _fr
+      ? 'Mot de passe réinitialisé avec succès.'
+      : 'Password reset successfully.';
 
   // Inscription
   String get registerTitle => _fr ? 'Inscription' : 'Sign up';

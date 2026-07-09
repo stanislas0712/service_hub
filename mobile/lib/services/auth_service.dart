@@ -105,4 +105,25 @@ class AuthService {
   Future<void> logout() async {
     await storage.clearTokens();
   }
+
+  /// Réinitialise le mot de passe via username + téléphone (voir
+  /// ForgotPasswordSerializer côté backend), sans authentification.
+  Future<void> motDePasseOublie({
+    required String username,
+    required String telephone,
+    required String nouveauMotDePasse,
+  }) async {
+    try {
+      await apiClient.dio.post(
+        '/auth/mot-de-passe-oublie/',
+        data: {
+          'username': username,
+          'telephone': telephone,
+          'nouveau_mot_de_passe': nouveauMotDePasse,
+        },
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
 }

@@ -94,7 +94,8 @@ class ApiClient {
   bool _estRoutePubliqueAuth(String path) {
     return path.contains('/auth/login') ||
         path.contains('/auth/register') ||
-        path.contains('/auth/refresh');
+        path.contains('/auth/refresh') ||
+        path.contains('/auth/mot-de-passe-oublie');
   }
 
   Future<Response<dynamic>> _rejouerRequete(

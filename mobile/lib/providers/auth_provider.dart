@@ -181,6 +181,32 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Réinitialisation du mot de passe depuis l'écran de connexion, sans
+  /// session existante (voir AuthService.motDePasseOublie).
+  Future<bool> motDePasseOublie({
+    required String username,
+    required String telephone,
+    required String nouveauMotDePasse,
+  }) async {
+    chargement = true;
+    erreur = null;
+    notifyListeners();
+    try {
+      await authService.motDePasseOublie(
+        username: username,
+        telephone: telephone,
+        nouveauMotDePasse: nouveauMotDePasse,
+      );
+      return true;
+    } on ApiException catch (e) {
+      erreur = e.message;
+      return false;
+    } finally {
+      chargement = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> deconnecter() async {
     await authService.logout();
     utilisateur = null;

@@ -24,7 +24,7 @@ class ApiException implements Exception {
         );
       case DioExceptionType.connectionError:
         return ApiException(
-          "Impossible de joindre le serveur. Vérifiez l'URL de l'API (Paramètres) et votre connexion.",
+          'Erreur de connexion. Vérifiez votre connexion internet et réessayez.',
           estErreurReseau: true,
         );
       case DioExceptionType.badCertificate:
@@ -35,7 +35,7 @@ class ApiException implements Exception {
         return ApiException(_messageDepuisReponse(error));
       default:
         return ApiException(
-          "Erreur réseau inattendue. Vérifiez votre connexion et l'URL de l'API.",
+          'Erreur de connexion. Réessayez.',
           estErreurReseau: true,
         );
     }
