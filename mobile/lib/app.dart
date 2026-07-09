@@ -62,6 +62,7 @@ class _ServiceHubAppState extends State<ServiceHubApp> {
     _authProvider = AuthProvider(
       authService: _authService,
       storage: _storageService,
+      cache: _cacheService,
     );
     _themeProvider = ThemeProvider();
     _themeProvider.charger();

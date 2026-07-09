@@ -1,27 +1,44 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/app_user.dart';
 import '../services/api_exception.dart';
 import '../services/auth_service.dart';
+import '../services/cache_service.dart';
 import '../services/storage_service.dart';
 
 /// État global de la session utilisateur (connecté ou non, profil, rôle).
 enum AuthStatus { verificationEnCours, authentifie, nonAuthentifie }
 
+const _cleCacheProfil = 'cache_profil';
+
 class AuthProvider extends ChangeNotifier {
   final AuthService authService;
   final StorageService storage;
+  final CacheService cache;
 
-  AuthProvider({required this.authService, required this.storage});
+  AuthProvider({
+    required this.authService,
+    required this.storage,
+    required this.cache,
+  });
 
   AuthStatus status = AuthStatus.verificationEnCours;
   AppUser? utilisateur;
   bool chargement = false;
   String? erreur;
+  // true si la session au démarrage n'a pas pu être vérifiée auprès du
+  // serveur (pas de réseau) et repose uniquement sur le profil mis en
+  // cache : les écrans de liste retomberont eux aussi sur leur cache.
+  bool horsLigne = false;
 
   /// Appelé au démarrage de l'app (écran Splash) : si des jetons existent
   /// déjà en stockage sécurisé, on tente de récupérer le profil pour
-  /// rester connecté sans redemander le login à chaque lancement.
+  /// rester connecté sans redemander le login à chaque lancement. Si le
+  /// réseau est indisponible, on utilise le dernier profil mis en cache
+  /// plutôt que de déconnecter l'utilisateur (les jetons restent valides
+  /// côté serveur, seule la vérification a échoué).
   Future<void> verifierSessionExistante() async {
     final possedeJetons = await storage.hasTokens();
     if (!possedeJetons) {
@@ -32,6 +49,20 @@ class AuthProvider extends ChangeNotifier {
     try {
       utilisateur = await authService.me();
       status = AuthStatus.authentifie;
+      horsLigne = false;
+      unawaited(cache.sauvegarderObjet(_cleCacheProfil, utilisateur!.toJson()));
+    } on ApiException catch (e) {
+      final profilCache = e.estErreurReseau
+          ? await cache.chargerObjet(_cleCacheProfil)
+          : null;
+      if (profilCache != null) {
+        utilisateur = AppUser.fromJson(profilCache);
+        status = AuthStatus.authentifie;
+        horsLigne = true;
+      } else {
+        await storage.clearTokens();
+        status = AuthStatus.nonAuthentifie;
+      }
     } catch (_) {
       await storage.clearTokens();
       status = AuthStatus.nonAuthentifie;
@@ -50,6 +81,8 @@ class AuthProvider extends ChangeNotifier {
       await authService.login(username: username, password: password);
       utilisateur = await authService.me();
       status = AuthStatus.authentifie;
+      horsLigne = false;
+      unawaited(cache.sauvegarderObjet(_cleCacheProfil, utilisateur!.toJson()));
       return true;
     } on ApiException catch (e) {
       erreur = e.message;

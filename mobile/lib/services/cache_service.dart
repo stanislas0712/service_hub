@@ -32,4 +32,21 @@ class CacheService {
     if (brut == null) return null;
     return DateTime.tryParse(brut);
   }
+
+  /// Variante "objet unique" des méthodes ci-dessus, utilisée pour mettre
+  /// en cache le profil de l'utilisateur connecté (voir AuthProvider).
+  Future<void> sauvegarderObjet(
+    String cle,
+    Map<String, dynamic> donnees,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(cle, jsonEncode(donnees));
+  }
+
+  Future<Map<String, dynamic>?> chargerObjet(String cle) async {
+    final prefs = await SharedPreferences.getInstance();
+    final brut = prefs.getString(cle);
+    if (brut == null) return null;
+    return jsonDecode(brut) as Map<String, dynamic>;
+  }
 }

@@ -23,4 +23,13 @@ class AppUser {
       role: json['role'] as String,
     );
   }
+
+  /// Utilisé uniquement pour la mise en cache locale du profil (voir
+  /// CacheService), afin de rester connecté hors ligne.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'username': username,
+    'telephone': telephone,
+    'role': role,
+  };
 }

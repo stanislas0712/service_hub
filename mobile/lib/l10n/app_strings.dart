@@ -90,6 +90,9 @@ class Strings {
       : 'No results for this search.';
   String get offlineCachedData =>
       _fr ? 'Hors ligne — données en cache du' : 'Offline — cached data from';
+  String get offlineSessionCached => _fr
+      ? 'Hors ligne — session restaurée depuis le cache. Certaines actions nécessitent une connexion.'
+      : 'Offline — session restored from cache. Some actions require a connection.';
 
   String statusLabel(DemandeStatut statut) {
     switch (statut) {

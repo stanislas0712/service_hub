@@ -7,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../routes.dart';
+import '../../widgets/offline_banner.dart';
 import '../../widgets/segmented_selector.dart';
 import 'change_password_screen.dart';
 import 'edit_profile_screen.dart';
@@ -128,7 +129,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final utilisateur = context.watch<AuthProvider>().utilisateur;
+    final authProvider = context.watch<AuthProvider>();
+    final utilisateur = authProvider.utilisateur;
     final themeProvider = context.watch<ThemeProvider>();
     final localeProvider = context.watch<LocaleProvider>();
     final s = localeProvider.s;
@@ -139,6 +141,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (authProvider.horsLigne)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: OfflineBanner(
+                  depuis: null,
+                  fr: localeProvider.locale.name == 'fr',
+                  label: s.offlineSessionCached,
+                ),
+              ),
+            ),
           if (utilisateur != null)
             Container(
               padding: const EdgeInsets.all(16),

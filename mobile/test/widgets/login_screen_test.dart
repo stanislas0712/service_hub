@@ -9,6 +9,7 @@ import 'package:servicehub_mobile/providers/locale_provider.dart';
 import 'package:servicehub_mobile/screens/auth/login_screen.dart';
 import 'package:servicehub_mobile/services/api_client.dart';
 import 'package:servicehub_mobile/services/auth_service.dart';
+import 'package:servicehub_mobile/services/cache_service.dart';
 import 'package:servicehub_mobile/services/storage_service.dart';
 
 void main() {
@@ -20,6 +21,7 @@ void main() {
       final authProvider = AuthProvider(
         authService: AuthService(apiClient: apiClient, storage: storage),
         storage: storage,
+        cache: CacheService(),
       );
 
       await tester.pumpWidget(
