@@ -106,5 +106,13 @@ en profite) :
 - Notifications (locales au minimum) sur changement de statut.
 - Pagination/filtres plus poussés sur les listes de demandes (recherche,
   tri par statut).
-- CI (lint + tests) sur push, Docker Compose pour lancer
-  backend + Postgres en une commande.
+
+## Docker Compose et intégration continue
+
+- `docker-compose.yml` (racine) lance l'API et une base PostgreSQL dédiée
+  en une commande (`docker compose up --build`), migrations appliquées
+  automatiquement — voir `backend/README.md#lancement-via-docker-compose`.
+- `.github/workflows/ci.yml` : à chaque push/PR sur `main`, exécute en
+  parallèle les tests backend (`manage.py test` contre un vrai Postgres
+  éphémère) et mobile (`flutter analyze`, `dart format --set-exit-if-changed`,
+  `flutter test`).

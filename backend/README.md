@@ -13,6 +13,7 @@ statut).
 - [Base de données PostgreSQL](#base-de-données-postgresql)
 - [Migrations](#migrations)
 - [Lancement du serveur](#lancement-du-serveur)
+- [Lancement via Docker Compose](#lancement-via-docker-compose)
 - [Comptes de démonstration](#comptes-de-démonstration)
 - [Créer un compte administrateur](#créer-un-compte-administrateur)
 - [Modèle de données](#modèle-de-données)
@@ -105,6 +106,31 @@ python manage.py runserver 0.0.0.0:8000
 l'API depuis un émulateur Android (`http://10.0.2.2:8000/api`) ou depuis un
 téléphone physique sur le même réseau Wi-Fi
 (`http://<IP-de-la-machine>:8000/api`).
+
+## Lancement via Docker Compose
+
+Alternative à l'installation manuelle : lance l'API **et** une base
+PostgreSQL dédiée, sans rien installer localement (ni Python, ni
+Postgres) hormis Docker.
+
+```bash
+docker compose up --build
+```
+
+Migrations appliquées automatiquement au démarrage du conteneur `web`
+(voir `backend/Dockerfile`). L'API est ensuite joignable sur
+`http://localhost:8000/api`. Pour créer les comptes de démonstration :
+
+```bash
+docker compose exec web python manage.py seed_demo
+```
+
+Arrêter la stack : `docker compose down` (ajouter `-v` pour supprimer
+aussi les données PostgreSQL persistées dans le volume `db_data`).
+
+> Les identifiants de la base dans `docker-compose.yml` sont indépendants
+> de ceux de votre `.env` local (base Postgres différente, isolée dans un
+> conteneur) : rien à synchroniser entre les deux modes de lancement.
 
 ## Comptes de démonstration
 

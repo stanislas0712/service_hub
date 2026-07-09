@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (Django)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: servicehub
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U admin -d servicehub"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      SECRET_KEY: ci-secret-key
+      DEBUG: "True"
+      ALLOWED_HOSTS: "*"
+      DB_NAME: servicehub
+      DB_USER: admin
+      DB_PASSWORD: ci_password
+      DB_HOST: localhost
+      DB_PORT: 5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Installer les dependances
+        working-directory: backend
+        run: pip install -r requirements.txt
+
+      - name: Verifier la configuration Django
+        working-directory: backend
+        run: python manage.py check
+
+      - name: Lancer les tests
+        working-directory: backend
+        run: python manage.py test
+
+  mobile:
+    name: Mobile (Flutter)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Installer les dependances
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Verifier le formatage
+        working-directory: mobile
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyser le code (lint)
+        working-directory: mobile
+        run: flutter analyze
+
+      - name: Lancer les tests
+        working-directory: mobile
+        run: flutter test
