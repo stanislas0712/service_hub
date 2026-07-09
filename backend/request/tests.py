@@ -126,3 +126,35 @@ class DemandeWorkflowTests(APITestCase):
         self.client.force_authenticate(self.client_user)
         reponse = self.client.post(f'/api/demandes/{demande_id}/paiement/')
         self.assertEqual(reponse.status_code, status.HTTP_200_OK)
+
+    def test_paye_field_and_double_payment_rejected(self):
+        demande_id = self._creer_demande()
+        self.client.force_authenticate(self.prestataire)
+        self.client.patch(f'/api/demandes/{demande_id}/statut/', {'statut': 'en_cours'})
+        self.client.patch(f'/api/demandes/{demande_id}/statut/', {'statut': 'terminee'})
+
+        self.client.force_authenticate(self.client_user)
+        reponse = self.client.get(f'/api/demandes/{demande_id}/')
+        self.assertFalse(reponse.data['paye'])
+
+        self.client.post(f'/api/demandes/{demande_id}/paiement/')
+        reponse = self.client.get(f'/api/demandes/{demande_id}/')
+        self.assertTrue(reponse.data['paye'])
+
+        # Un deuxième paiement sur la même demande doit être refusé.
+        reponse = self.client.post(f'/api/demandes/{demande_id}/paiement/')
+        self.assertEqual(reponse.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_demande_search_and_statut_filter(self):
+        self._creer_demande()
+        self.client.force_authenticate(self.client_user)
+
+        reponse = self.client.get('/api/demandes/', {'statut': 'nouvelle'})
+        self.assertEqual(reponse.data['count'], 1)
+        reponse = self.client.get('/api/demandes/', {'statut': 'terminee'})
+        self.assertEqual(reponse.data['count'], 0)
+
+        reponse = self.client.get('/api/demandes/', {'q': 'Fuite'})
+        self.assertEqual(reponse.data['count'], 1)
+        reponse = self.client.get('/api/demandes/', {'q': 'introuvable'})
+        self.assertEqual(reponse.data['count'], 0)

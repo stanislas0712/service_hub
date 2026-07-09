@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from paiement.models import Paiement
+
 from .models import Demande
 
 
@@ -17,12 +19,16 @@ class DemandeSerializer(serializers.ModelSerializer):
     prestataire_username = serializers.CharField(
         source='prestataire.username', read_only=True, default=None,
     )
+    paye = serializers.SerializerMethodField()
+
+    def get_paye(self, obj):
+        return Paiement.objects.filter(demande=obj).exists()
 
     class Meta:
         model = Demande
         fields = [
             'id', 'service', 'service_nom', 'service_prix', 'description', 'adresse',
-            'statut', 'client_username', 'prestataire_username', 'date_creation',
+            'statut', 'client_username', 'prestataire_username', 'date_creation', 'paye',
         ]
         read_only_fields = ['id', 'statut', 'date_creation']
 

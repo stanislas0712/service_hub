@@ -10,9 +10,15 @@ class ServiceListView(generics.ListCreateAPIView):
     rôles. POST /services/ : ajout d'un service, réservé aux prestataires
     (ce sont eux qui proposent les services sur la plateforme)."""
 
-    queryset = Service.objects.all()
     serializer_class = ServiceSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        queryset = Service.objects.all()
+        recherche = self.request.query_params.get('q')
+        if recherche:
+            queryset = queryset.filter(nom__icontains=recherche)
+        return queryset
 
     def create(self, request, *args, **kwargs):
         if not request.user.est_prestataire:

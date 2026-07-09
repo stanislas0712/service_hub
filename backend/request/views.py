@@ -24,10 +24,24 @@ class DemandeListCreateView(generics.ListCreateAPIView):
             # Un prestataire voit les demandes qu'il a déjà prises en
             # charge, plus les nouvelles demandes pas encore assignées
             # (qu'il peut "récupérer" en faisant progresser leur statut).
-            return Demande.objects.filter(
+            queryset = Demande.objects.filter(
                 Q(prestataire=user) | Q(statut=Demande.Statut.NOUVELLE, prestataire__isnull=True)
             )
-        return Demande.objects.filter(client=user)
+        else:
+            queryset = Demande.objects.filter(client=user)
+
+        statut = self.request.query_params.get('statut')
+        if statut:
+            queryset = queryset.filter(statut=statut)
+
+        recherche = self.request.query_params.get('q')
+        if recherche:
+            queryset = queryset.filter(
+                Q(service__nom__icontains=recherche)
+                | Q(description__icontains=recherche)
+                | Q(adresse__icontains=recherche)
+            )
+        return queryset
 
     def create(self, request, *args, **kwargs):
         if not request.user.est_client:
@@ -151,9 +165,14 @@ class DemandePaiementView(APIView):
                 {'detail': "Le paiement n'est possible que pour une demande terminée."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        if Paiement.objects.filter(demande=demande).exists():
+            return Response(
+                {'detail': 'Cette demande a déjà été payée.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-        paiement, _ = Paiement.objects.get_or_create(
-            demande=demande, defaults={'montant': demande.service.prix_indicatif},
+        paiement = Paiement.objects.create(
+            demande=demande, montant=demande.service.prix_indicatif,
         )
         return Response(
             {'detail': 'Paiement simulé effectué avec succès.', 'montant': str(paiement.montant)},
