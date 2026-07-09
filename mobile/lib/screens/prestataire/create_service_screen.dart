@@ -93,7 +93,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                   controller: _prixCtrl,
                   decoration: InputDecoration(
                     labelText: s.servicePrice,
-                    prefixIcon: const Icon(Icons.euro_outlined),
+                    prefixIcon: const Icon(Icons.payments_outlined),
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,

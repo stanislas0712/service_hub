@@ -108,7 +108,7 @@ class _PrestataireServicesTabState extends State<PrestataireServicesTab> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${service.prixIndicatif} €',
+                    '${service.prixIndicatif} FCFA',
                     style: TextStyle(
                       fontSize: 12,
                       color: scheme.onSurfaceVariant,

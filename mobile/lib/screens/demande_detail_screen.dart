@@ -12,6 +12,7 @@ import '../theme/service_icons.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/status_badge.dart';
+import 'payment_screen.dart';
 
 /// Écran de détail d'une demande, partagé entre client et prestataire :
 /// les informations affichées sont identiques, seules les actions
@@ -199,32 +200,23 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
     }
   }
 
-  Future<void> _payer() async {
+  Future<void> _ouvrirPaiement(Demande demande) async {
     final s = context.read<LocaleProvider>().s;
-    final confirme = await _demanderConfirmation(
-      titre: s.payDialogTitle,
-      message: s.payDialogBody,
-      danger: false,
+    final nom = demande.serviceNom ?? 'Service #${demande.serviceId}';
+    final succes = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PaymentScreen(
+          demandeId: widget.demandeId,
+          serviceNom: nom,
+          montant: demande.servicePrix,
+        ),
+      ),
     );
-    if (!confirme || !mounted) return;
-
-    setState(() => _actionEnCours = true);
-    try {
-      await context.read<DemandesApi>().payer(widget.demandeId);
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(s.paySuccess)));
-      }
+    if (succes == true && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(s.paySuccess)));
       await _charger();
-    } on ApiException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.message)));
-      }
-    } finally {
-      if (mounted) setState(() => _actionEnCours = false);
     }
   }
 
@@ -591,7 +583,7 @@ class _DemandeDetailScreenState extends State<DemandeDetailScreen> {
       return [
         _barreAction(
           FilledButton.icon(
-            onPressed: _actionEnCours ? null : _payer,
+            onPressed: _actionEnCours ? null : () => _ouvrirPaiement(demande),
             icon: const Icon(Icons.payment_outlined),
             label: Text(s.payNow),
           ),

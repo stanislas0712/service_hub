@@ -10,13 +10,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// contrairement aux jetons JWT qui eux passent par le stockage sécurisé).
 class AppConfig extends ChangeNotifier {
   // Valeur injectée à la compilation, avec une valeur de secours.
-  // 127.0.0.1 fonctionne ici car le téléphone est branché en USB avec un
-  // tunnel `adb reverse tcp:8000 tcp:8000` actif (voir le README) : sur un
-  // émulateur Android, utiliser plutôt 10.0.2.2 (adresse spéciale qui
-  // pointe vers le "localhost" de la machine hôte).
+  // Adresse Wi-Fi de la machine qui héberge l'API (voir README) : le
+  // téléphone et le PC doivent être sur le même réseau. C'est le mode
+  // attendu pour un APK autonome (pas d'USB/ADB requis, contrairement à
+  // 127.0.0.1 qui dépend d'un tunnel `adb reverse`). Sur un émulateur
+  // Android, utiliser plutôt 10.0.2.2 (adresse spéciale qui pointe vers
+  // le "localhost" de la machine hôte).
   static const String _defaultApiUrl = String.fromEnvironment(
     'API_URL',
-    defaultValue: 'http://127.0.0.1:8000/api',
+    defaultValue: 'http://172.16.172.33:8000/api',
   );
 
   static const String _cleStockage = 'api_url';

@@ -58,6 +58,7 @@ class Demande {
   final int id;
   final int serviceId;
   final String? serviceNom;
+  final String? servicePrix;
   final String description;
   final String adresse;
   final DemandeStatut statut;
@@ -69,6 +70,7 @@ class Demande {
     required this.id,
     required this.serviceId,
     this.serviceNom,
+    this.servicePrix,
     required this.description,
     required this.adresse,
     required this.statut,
@@ -96,6 +98,7 @@ class Demande {
       id: json['id'] as int,
       serviceId: idService,
       serviceNom: nomService,
+      servicePrix: json['service_prix']?.toString(),
       description: json['description'] as String? ?? '',
       adresse: json['adresse'] as String? ?? '',
       statut: DemandeStatutX.fromApi(json['statut'] as String?),

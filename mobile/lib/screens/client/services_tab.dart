@@ -142,7 +142,7 @@ class _ServicesTabState extends State<ServicesTab> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '${s.from} ${service.prixIndicatif} €',
+                                '${s.from} ${service.prixIndicatif} FCFA',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: scheme.onSurfaceVariant,

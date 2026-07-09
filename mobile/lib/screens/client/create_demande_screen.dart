@@ -112,7 +112,7 @@ class _CreateDemandeScreenState extends State<CreateDemandeScreen> {
                         ),
                       ),
                       Text(
-                        '${widget.service.prixIndicatif} €',
+                        '${widget.service.prixIndicatif} FCFA',
                         style: TextStyle(color: scheme.onPrimaryContainer),
                       ),
                     ],

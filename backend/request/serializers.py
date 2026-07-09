@@ -7,6 +7,9 @@ class DemandeSerializer(serializers.ModelSerializer):
     """Représentation en lecture d'une demande (listes + détail)."""
 
     service_nom = serializers.CharField(source='service.nom', read_only=True)
+    service_prix = serializers.DecimalField(
+        source='service.prix_indicatif', read_only=True, max_digits=8, decimal_places=2,
+    )
     client_username = serializers.CharField(source='client.username', read_only=True)
     # `default=None` : renvoyé quand la demande n'a pas encore de
     # prestataire assigné (source='prestataire.username' échoue alors avec
@@ -18,8 +21,8 @@ class DemandeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Demande
         fields = [
-            'id', 'service', 'service_nom', 'description', 'adresse', 'statut',
-            'client_username', 'prestataire_username', 'date_creation',
+            'id', 'service', 'service_nom', 'service_prix', 'description', 'adresse',
+            'statut', 'client_username', 'prestataire_username', 'date_creation',
         ]
         read_only_fields = ['id', 'statut', 'date_creation']
 

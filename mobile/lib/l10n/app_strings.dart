@@ -127,11 +127,16 @@ class Strings {
       ? 'Voulez-vous vraiment annuler cette demande ?'
       : 'Do you really want to cancel this request?';
   String get payNow => _fr ? 'Payer (simulation)' : 'Pay (simulation)';
-  String get payDialogTitle =>
+  String get paymentTitle =>
       _fr ? 'Paiement (simulation)' : 'Payment (simulation)';
-  String get payDialogBody => _fr
-      ? 'Confirmer le paiement simulé de cette demande ?'
-      : 'Confirm the simulated payment for this request?';
+  String get amountToPay => _fr ? 'Montant à payer' : 'Amount to pay';
+  String get selectPaymentMethod =>
+      _fr ? 'Choisissez votre moyen de paiement' : 'Choose your payment method';
+  String get validatePayment =>
+      _fr ? 'Valider le paiement' : 'Validate payment';
+  String get selectOperatorRequired => _fr
+      ? 'Sélectionnez un opérateur pour continuer.'
+      : 'Select an operator to continue.';
   String get paySuccess =>
       _fr ? 'Paiement simulé effectué.' : 'Simulated payment completed.';
   String progressTo(String statut) =>
@@ -194,7 +199,7 @@ class Strings {
   String get newServiceTitle => _fr ? 'Nouveau service' : 'New service';
   String get serviceName => _fr ? 'Nom du service' : 'Service name';
   String get servicePrice =>
-      _fr ? 'Prix indicatif (€)' : 'Indicative price (€)';
+      _fr ? 'Prix indicatif (FCFA)' : 'Indicative price (FCFA)';
   String get invalidAmount => _fr ? 'Montant invalide' : 'Invalid amount';
   String get addServiceSubmit => _fr ? 'Ajouter le service' : 'Add service';
   String get serviceAdded =>
