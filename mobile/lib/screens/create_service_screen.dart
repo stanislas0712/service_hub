@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../providers/locale_provider.dart';
-import '../../providers/services_provider.dart';
-import '../../services/api_exception.dart';
+import '../models/service_model.dart';
+import '../providers/locale_provider.dart';
+import '../providers/services_provider.dart';
+import '../services/api_exception.dart';
 
-/// Formulaire d'ajout d'un service par un prestataire.
+/// Formulaire d'ajout d'un service, ouvert au client comme au prestataire
+/// (un client peut créer le service qu'il recherche s'il n'existe pas
+/// encore). Si [onCreated] est fourni, l'appelant décide de la suite
+/// (ex. enchaîner directement sur la création d'une demande côté client)
+/// plutôt que de simplement revenir en arrière.
 class CreateServiceScreen extends StatefulWidget {
-  const CreateServiceScreen({super.key});
+  final ValueChanged<ServiceModel>? onCreated;
+
+  const CreateServiceScreen({super.key, this.onCreated});
 
   @override
   State<CreateServiceScreen> createState() => _CreateServiceScreenState();
@@ -37,16 +44,20 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
       _erreur = null;
     });
     try {
-      await context.read<ServicesProvider>().creerService(
+      final service = await context.read<ServicesProvider>().creerService(
         nom: _nomCtrl.text.trim(),
         description: _descriptionCtrl.text.trim(),
         prixIndicatif: _prixCtrl.text.trim(),
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(s.serviceAdded)));
-      Navigator.of(context).pop();
+      if (widget.onCreated != null) {
+        widget.onCreated!(service);
+      } else {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(s.serviceAdded)));
+        Navigator.of(context).pop();
+      }
     } on ApiException catch (e) {
       setState(() => _erreur = e.message);
     } finally {

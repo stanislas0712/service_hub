@@ -9,6 +9,8 @@ import '../../theme/service_icons.dart';
 import '../../widgets/offline_banner.dart';
 import '../../widgets/refreshable_state.dart';
 import '../../widgets/search_field.dart';
+import '../create_service_screen.dart';
+import 'create_demande_screen.dart';
 
 /// Onglet client "Accueil" : catalogue des services disponibles, avec
 /// pull-to-refresh. Un tap sur un service ouvre l'écran de création de
@@ -39,6 +41,21 @@ class _ServicesTabState extends State<ServicesTab> {
     final utilisateur = context.watch<AuthProvider>().utilisateur;
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => CreateServiceScreen(
+              onCreated: (service) => Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (_) => CreateDemandeScreen(service: service),
+                ),
+              ),
+            ),
+          ),
+        ),
+        icon: const Icon(Icons.add),
+        label: Text(s.createServiceClient),
+      ),
       body: SafeArea(
         child: Column(
           children: [

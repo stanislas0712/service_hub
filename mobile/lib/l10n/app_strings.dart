@@ -215,6 +215,10 @@ class Strings {
   String get addServiceSubmit => _fr ? 'Ajouter le service' : 'Add service';
   String get serviceAdded =>
       _fr ? 'Service ajouté avec succès.' : 'Service added successfully.';
+  String get serviceNotFound =>
+      _fr ? 'Vous ne trouvez pas votre service ?' : "Can't find your service?";
+  String get createServiceClient =>
+      _fr ? 'Créer un service' : 'Create a service';
 
   // Navigation
   String get navServices => _fr ? 'Services' : 'Services';

@@ -7,7 +7,7 @@ import '../../theme/service_icons.dart';
 import '../../widgets/offline_banner.dart';
 import '../../widgets/refreshable_state.dart';
 import '../../widgets/search_field.dart';
-import 'create_service_screen.dart';
+import '../create_service_screen.dart';
 
 /// Onglet prestataire "Services" : catalogue des services, avec un bouton
 /// pour en proposer un nouveau (seuls les prestataires peuvent en créer
