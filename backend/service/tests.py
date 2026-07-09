@@ -40,3 +40,19 @@ class ServicePermissionTests(APITestCase):
     def test_list_services_requires_authentication(self):
         reponse = self.client.get('/api/services/')
         self.assertEqual(reponse.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_prestataire_can_update_service(self):
+        service = Service.objects.create(nom='Plomberie', description='Reparation', prix_indicatif='60.00')
+        self.client.force_authenticate(self.prestataire)
+        reponse = self.client.patch(f'/api/services/{service.id}/', {'prix_indicatif': '65.00'})
+        self.assertEqual(reponse.status_code, status.HTTP_200_OK)
+        service.refresh_from_db()
+        self.assertEqual(str(service.prix_indicatif), '65.00')
+
+    def test_client_cannot_update_service(self):
+        # Le client peut créer un service manquant, mais ne modifie pas
+        # ceux déjà enregistrés : cette gestion revient au prestataire.
+        service = Service.objects.create(nom='Plomberie', description='Reparation', prix_indicatif='60.00')
+        self.client.force_authenticate(self.client_user)
+        reponse = self.client.patch(f'/api/services/{service.id}/', {'prix_indicatif': '65.00'})
+        self.assertEqual(reponse.status_code, status.HTTP_403_FORBIDDEN)

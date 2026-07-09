@@ -1,4 +1,5 @@
-from rest_framework import generics, permissions
+from rest_framework import generics, permissions, status
+from rest_framework.response import Response
 
 from .models import Service
 from .serializers import ServiceSerializer
@@ -19,3 +20,22 @@ class ServiceListView(generics.ListCreateAPIView):
         if recherche:
             queryset = queryset.filter(nom__icontains=recherche)
         return queryset
+
+
+class ServiceDetailView(generics.RetrieveUpdateAPIView):
+    """GET /services/<id>/ : détail d'un service. PATCH/PUT : modification,
+    réservée aux prestataires (et à l'admin) qui gèrent le catalogue —
+    un client peut créer un service manquant mais ne modifie pas ceux
+    déjà enregistrés."""
+
+    queryset = Service.objects.all()
+    serializer_class = ServiceSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def update(self, request, *args, **kwargs):
+        if not (request.user.est_prestataire or request.user.est_admin):
+            return Response(
+                {'detail': 'Seuls les prestataires peuvent modifier un service.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        return super().update(request, *args, **kwargs)
