@@ -7,7 +7,11 @@ import 'package:dio/dio.dart';
 /// pour ne pas la dupliquer dans chaque écran.
 class ApiException implements Exception {
   final String message;
-  ApiException(this.message);
+  // true pour un vrai problème de connectivité (timeout, serveur injoignable,
+  // pas de réseau) : c'est uniquement dans ce cas que les écrans à liste
+  // retombent sur le cache local plutôt que d'afficher une simple erreur.
+  final bool estErreurReseau;
+  ApiException(this.message, {this.estErreurReseau = false});
 
   factory ApiException.fromDioError(DioException error) {
     switch (error.type) {
@@ -16,10 +20,12 @@ class ApiException implements Exception {
       case DioExceptionType.receiveTimeout:
         return ApiException(
           'Le serveur met trop de temps à répondre. Réessayez.',
+          estErreurReseau: true,
         );
       case DioExceptionType.connectionError:
         return ApiException(
           "Impossible de joindre le serveur. Vérifiez l'URL de l'API (Paramètres) et votre connexion.",
+          estErreurReseau: true,
         );
       case DioExceptionType.badCertificate:
         return ApiException('Certificat de sécurité du serveur invalide.');
@@ -30,6 +36,7 @@ class ApiException implements Exception {
       default:
         return ApiException(
           "Erreur réseau inattendue. Vérifiez votre connexion et l'URL de l'API.",
+          estErreurReseau: true,
         );
     }
   }

@@ -96,6 +96,11 @@ en profite) :
 - **`DEBUG=True` par défaut** et pas de configuration HTTPS : acceptable
   pour ce test (backend lancé en local), à revoir avant tout déploiement
   réel (voir `.env.example`).
+- **Mode hors-ligne en lecture seule** : `CacheService` (mobile) garde en
+  local la dernière liste de services/demandes chargée avec succès (sans
+  recherche/filtre actif) et l'affiche avec un bandeau "Hors ligne" si le
+  réseau tombe. Aucune création/modification n'est possible hors-ligne :
+  pas de file d'actions à resynchroniser (choix assumé, voir ci-dessous).
 
 ## Évolutions futures possibles
 
@@ -104,8 +109,9 @@ en profite) :
 - Blacklist des refresh tokens à la déconnexion
   (`rest_framework_simplejwt.token_blacklist`).
 - Notifications (locales au minimum) sur changement de statut.
-- Pagination/filtres plus poussés sur les listes de demandes (recherche,
-  tri par statut).
+- Mode hors-ligne en écriture : file d'actions locale (créer une demande,
+  changer un statut) rejouée automatiquement au retour du réseau, avec
+  gestion des conflits — actuellement le cache local n'est qu'en lecture.
 
 ## Docker Compose et intégration continue
 

@@ -18,6 +18,7 @@ import 'screens/prestataire/prestataire_home_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/api_client.dart';
 import 'services/auth_service.dart';
+import 'services/cache_service.dart';
 import 'services/demandes_api.dart';
 import 'services/services_api.dart';
 import 'services/storage_service.dart';
@@ -43,6 +44,7 @@ class _ServiceHubAppState extends State<ServiceHubApp> {
   late final AuthService _authService;
   late final ServicesApi _servicesApi;
   late final DemandesApi _demandesApi;
+  late final CacheService _cacheService;
   late final AuthProvider _authProvider;
   late final ThemeProvider _themeProvider;
   late final LocaleProvider _localeProvider;
@@ -56,6 +58,7 @@ class _ServiceHubAppState extends State<ServiceHubApp> {
     _authService = AuthService(apiClient: _apiClient, storage: _storageService);
     _servicesApi = ServicesApi(_apiClient);
     _demandesApi = DemandesApi(_apiClient);
+    _cacheService = CacheService();
     _authProvider = AuthProvider(
       authService: _authService,
       storage: _storageService,
@@ -78,8 +81,12 @@ class _ServiceHubAppState extends State<ServiceHubApp> {
         ChangeNotifierProvider.value(value: _authProvider),
         ChangeNotifierProvider.value(value: _themeProvider),
         ChangeNotifierProvider.value(value: _localeProvider),
-        ChangeNotifierProvider(create: (_) => ServicesProvider(_servicesApi)),
-        ChangeNotifierProvider(create: (_) => DemandesProvider(_demandesApi)),
+        ChangeNotifierProvider(
+          create: (_) => ServicesProvider(_servicesApi, _cacheService),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => DemandesProvider(_demandesApi, _cacheService),
+        ),
         Provider.value(value: _demandesApi),
       ],
       child: Consumer<ThemeProvider>(

@@ -6,6 +6,7 @@ import '../../providers/locale_provider.dart';
 import '../../routes.dart';
 import '../../theme/format_utils.dart';
 import '../../theme/service_icons.dart';
+import '../../widgets/offline_banner.dart';
 import '../../widgets/refreshable_state.dart';
 import '../../widgets/search_field.dart';
 import '../../widgets/status_badge.dart';
@@ -64,6 +65,12 @@ class _PrestataireDemandesTabState extends State<PrestataireDemandesTab> {
               onChanged: (statut) => provider.filtrerParStatut(statut),
             ),
           ),
+          if (provider.horsLigne)
+            OfflineBanner(
+              depuis: provider.dateCache,
+              fr: fr,
+              label: s.offlineCachedData,
+            ),
           Expanded(
             child: RefreshableState(
               enChargement:

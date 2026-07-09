@@ -88,6 +88,8 @@ class Strings {
   String get noSearchResults => _fr
       ? 'Aucun résultat pour cette recherche.'
       : 'No results for this search.';
+  String get offlineCachedData =>
+      _fr ? 'Hors ligne — données en cache du' : 'Offline — cached data from';
 
   String statusLabel(DemandeStatut statut) {
     switch (statut) {

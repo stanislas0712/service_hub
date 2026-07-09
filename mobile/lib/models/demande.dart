@@ -121,4 +121,20 @@ class Demande {
     if (valeur == null) return null;
     return DateTime.tryParse(valeur.toString());
   }
+
+  /// Utilisé uniquement pour la mise en cache locale (voir CacheService) :
+  /// mêmes clés que fromJson pour un aller-retour fidèle.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'service': serviceId,
+    'service_nom': serviceNom,
+    'service_prix': servicePrix,
+    'description': description,
+    'adresse': adresse,
+    'statut': statut.valeurApi,
+    'client_username': clientUsername,
+    'prestataire_username': prestataireUsername,
+    'date_creation': dateCreation?.toIso8601String(),
+    'paye': paye,
+  };
 }

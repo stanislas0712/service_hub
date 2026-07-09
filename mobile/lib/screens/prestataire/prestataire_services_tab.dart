@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../providers/services_provider.dart';
 import '../../theme/service_icons.dart';
+import '../../widgets/offline_banner.dart';
 import '../../widgets/refreshable_state.dart';
 import '../../widgets/search_field.dart';
 import 'create_service_screen.dart';
@@ -59,6 +60,12 @@ class _PrestataireServicesTabState extends State<PrestataireServicesTab> {
               onChanged: (texte) => provider.rechercher(texte),
             ),
           ),
+          if (provider.horsLigne)
+            OfflineBanner(
+              depuis: provider.dateCache,
+              fr: s.locale.name == 'fr',
+              label: s.offlineCachedData,
+            ),
           Expanded(
             child: RefreshableState(
               enChargement:

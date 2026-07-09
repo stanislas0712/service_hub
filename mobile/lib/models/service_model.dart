@@ -22,4 +22,13 @@ class ServiceModel {
       prixIndicatif: json['prix_indicatif']?.toString() ?? '',
     );
   }
+
+  /// Utilisé uniquement pour la mise en cache locale (voir CacheService) :
+  /// mêmes clés que fromJson pour un aller-retour fidèle.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'nom': nom,
+    'description': description,
+    'prix_indicatif': prixIndicatif,
+  };
 }
